@@ -38,7 +38,7 @@ export default function Footer({ onSelectTab }: FooterProps = {}) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold bg-white border border-[var(--primary-border)] text-[var(--primary-dark)] hover:bg-[var(--primary)] hover:text-white hover:border-[var(--primary)] transition-all shadow-2xs"
               >
-                <span>모브랜드 IMAP Studio 바로가기</span>
+                <span>IMAP Studio 바로가기</span>
                 <span aria-hidden="true">↗</span>
               </a>
             </div>
