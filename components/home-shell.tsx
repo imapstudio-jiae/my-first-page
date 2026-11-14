@@ -482,6 +482,27 @@ export default function HomeShell() {
                     </div>
                   </div>
                 </div>
+
+                {/* 하단 연결 배너: 모브랜드 IMAP Studio 안내 카드 */}
+                <div className="mt-8 p-7 sm:p-9 rounded-3xl bg-white border border-[var(--primary-border)]/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+                  <div className="space-y-2 max-w-2xl">
+                    <h3 className="font-serif-luxury text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight">
+                      음악 교육과 연습의 공간, IMAP Studio
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+                      전문 악기 레슨부터 녹음 믹싱·마스터링, 영상 촬영·편집, 공연 기획까지, JI.Stage의 든든한 기반이 되는 IMAP 스튜디오를 만나보세요.
+                    </p>
+                  </div>
+                  <a
+                    href={SITE_CONFIG.imapStudioUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-xs sm:text-sm font-semibold border border-[var(--primary-border)] bg-[var(--primary-light)]/60 text-[var(--primary-dark)] hover:bg-[var(--primary)] hover:text-white hover:border-[var(--primary)] transition-all duration-200 shadow-2xs shrink-0 whitespace-nowrap"
+                  >
+                    <span>IMAP 스튜디오 둘러보기</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </div>
               </div>
             </section>
           </>

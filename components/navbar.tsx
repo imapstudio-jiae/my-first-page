@@ -2,8 +2,6 @@
 
 import { useState, useEffect, useRef } from "react";
 import { SITE_CONFIG, type PageTab } from "@/data/site-config";
-import { openInquiryModal } from "./inquiry-modal";
-import { openB2BInquiryModal } from "./b2b-inquiry-modal";
 
 interface NavbarProps {
   activeTab: PageTab;
@@ -57,23 +55,19 @@ export default function Navbar({ activeTab, onSelectTab }: NavbarProps) {
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 h-12 sm:h-[52px] flex items-center justify-between gap-3">
         {/* 좌측: 브랜드 심볼 & 타이틀 (클릭 불가 단순 텍스트, cursor: default, 호버 애니메이션 없음) */}
         <div className="flex items-center gap-2.5 shrink-0 cursor-default select-none">
-          {/* 선율과 움직임을 상징하는 미니멀 심볼 아이콘 */}
+          {/* 파비콘과 통일된 프리즘 JI. 심볼 아이콘 */}
           <span
-            className="w-7 h-7 rounded-lg bg-[var(--primary-light)] border border-[var(--primary-border)] text-[var(--primary)] flex items-center justify-center shrink-0"
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg overflow-hidden border border-[var(--border-subtle)] flex items-center justify-center shrink-0 shadow-2xs"
             aria-hidden="true"
           >
-            <svg
-              className="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M3 15c3-5 6-5 9 0s6 5 9 0" />
-              <path d="M12 15V5l5-1.5v5.5" />
-              <circle cx="15.5" cy="10" r="1.5" fill="currentColor" stroke="none" />
+            <svg className="w-full h-full" viewBox="0 0 64 64">
+              <rect width="64" height="64" fill="#E5E7EB" />
+              <path d="M26.5 13C33 21 36.2 29 36.2 34.5L26.5 46Z" fill="#9BA4C4" fillOpacity="0.42" />
+              <path d="M23 44.5C23 33.5 30 26.5 39.2 26.5V33C32 33 27.5 37.8 26.5 44.5Z" fill="#C4C9E0" fillOpacity="0.52" />
+              <polygon points="20.5,18 26.5,13 26.5,48 20.5,48" fill="#374151" />
+              <polygon points="26.5,13 31.5,17.5 26.5,48" fill="#6B7280" fillOpacity="0.78" />
+              <path d="M39.2 26.5H45.6C45.6 41.2 35 50.2 18 50.2V44.2C31 44.2 39.2 37.5 39.2 26.5Z" fill="#4A7C9B" fillOpacity="0.85" />
+              <circle cx="42.4" cy="19" r="3.8" fill="#2E1065" />
             </svg>
           </span>
 
@@ -87,23 +81,16 @@ export default function Navbar({ activeTab, onSelectTab }: NavbarProps) {
           </div>
         </div>
 
-        {/* 우측: 핵심 2종 CTA 버튼 */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => openInquiryModal("독서 앙상블 / 문화 프로그램 참여")}
-            className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border border-[var(--border-strong)] bg-white hover:bg-[var(--primary-light)] text-[var(--text-main)] transition-all duration-200 shadow-2xs active:scale-95 cursor-pointer whitespace-nowrap"
+        {/* 우측: 모브랜드 IMAP Studio 바로가기 단독 버튼 */}
+        <div className="flex items-center shrink-0">
+          <a
+            href={SITE_CONFIG.imapStudioUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold border border-[var(--border-strong)] bg-white/85 text-[var(--primary-dark)] hover:border-[var(--primary)] hover:bg-[var(--primary-light)] hover:text-[var(--primary)] transition-all duration-200 shadow-2xs hover:shadow-xs whitespace-nowrap"
           >
-            <span>프로그램 신청</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => openB2BInquiryModal()}
-            className="inline-flex items-center gap-1.5 px-3.5 sm:px-4.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white transition-all duration-200 shadow-xs hover:shadow-sm active:scale-95 cursor-pointer whitespace-nowrap"
-          >
-            <span>출강 · 공간 제휴 문의</span>
-          </button>
+            <span>IMAP Studio ↗</span>
+          </a>
         </div>
       </div>
 
