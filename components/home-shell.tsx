@@ -230,12 +230,11 @@ export default function HomeShell() {
             <section className="pt-12 pb-16 sm:pt-16 sm:pb-20">
               <div className="max-w-5xl mx-auto px-5 sm:px-8 text-center space-y-6">
                 <h1 className="font-serif-luxury text-3xl sm:text-5xl lg:text-[52px] font-bold tracking-tight text-[var(--text-main)] leading-[1.25] max-w-3xl mx-auto">
-                  바쁜 일상 속, 당신이
-                  <br className="hidden sm:inline" /> 자기만의 리듬과 감각을 되찾는 무대
+                  당신 안의 감각과 이야기가 깨어나는 곳
                 </h1>
 
                 <p className="text-sm sm:text-base text-[var(--text-muted)] font-normal max-w-2xl mx-auto leading-relaxed">
-                  음악을 배우고 몸을 움직이며 온전한 나로 숨 쉬는 곳 JI.Stage
+                  배우고 느끼고 나누며 나만의 이야기를 만들어가는 곳
                 </p>
 
                 {/* 이달의 하이라이트 큐레이션 슬라이드 배너 */}
