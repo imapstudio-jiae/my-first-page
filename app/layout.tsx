@@ -15,10 +15,22 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.jistage.kr"),
   title: "JI.Stage | 음악을 배우고, 몸을 움직이고, 생각을 나누는 공간",
-  description: "음악과 움직임을 통해 일상에 새로운 감각을 더합니다. JI.Stage 문화 & 무브먼트 아틀리에",
+  description:
+    "IMAP 스튜디오가 제안하는 일상의 음악과 연습, 그리고 문화 기획 프로그램 파트 JI.Stage",
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    shortcut: ["/favicon.ico"],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
   openGraph: {
     title: "JI.Stage | 음악을 배우고, 몸을 움직이고, 생각을 나누는 공간",
-    description: "음악과 움직임을 통해 일상에 새로운 감각을 더합니다. JI.Stage 문화 & 무브먼트 아틀리에",
+    description:
+      "IMAP 스튜디오가 제안하는 일상의 음악과 연습, 그리고 문화 기획 프로그램 파트 JI.Stage",
     url: "https://www.jistage.kr",
     siteName: "JI.Stage",
     images: [

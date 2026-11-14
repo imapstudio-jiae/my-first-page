@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef, type TouchEvent } from "react";
 import { HIGHLIGHT_SLIDES } from "@/data/highlights";
 
 export default function HighlightBanner() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const total = HIGHLIGHT_SLIDES.length;
 
@@ -16,6 +17,44 @@ export default function HighlightBanner() {
   const goToPrev = useCallback(() => {
     setCurrentIndex((prev) => (prev - 1 + total) % total);
   }, [total]);
+
+  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length !== 1) {
+      touchStartRef.current = null;
+      return;
+    }
+    setIsPaused(true);
+    touchStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    };
+  };
+
+  const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    setIsPaused(false);
+    if (!touchStartRef.current || e.changedTouches.length !== 1) {
+      touchStartRef.current = null;
+      return;
+    }
+
+    const touch = e.changedTouches[0];
+    const deltaX = touch.clientX - touchStartRef.current.x;
+    const deltaY = touch.clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+
+    if (total > 1 && Math.abs(deltaX) >= 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
+      if (deltaX < 0) {
+        goToNext();
+      } else {
+        goToPrev();
+      }
+    }
+  };
+
+  const handleTouchCancel = () => {
+    setIsPaused(false);
+    touchStartRef.current = null;
+  };
 
   // 3초마다 자동 슬라이드 전환 (마우스 호버 시 일시 정지)
   useEffect(() => {
@@ -34,9 +73,13 @@ export default function HighlightBanner() {
 
   return (
     <div
+      data-swipe-ignore="true"
       className="relative w-full h-[340px] sm:h-[420px] md:h-[460px] rounded-3xl overflow-hidden border border-[var(--border-subtle)] shadow-lg bg-[var(--primary-dark)] select-none"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchCancel}
       role="region"
       aria-roledescription="carousel"
       aria-label="이달의 하이라이트 큐레이션"

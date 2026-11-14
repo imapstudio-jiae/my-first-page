@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { SITE_CONFIG, type PageTab } from "@/data/site-config";
 import { openInquiryModal } from "./inquiry-modal";
 import { openB2BInquiryModal } from "./b2b-inquiry-modal";
@@ -12,6 +12,7 @@ interface NavbarProps {
 
 export default function Navbar({ activeTab, onSelectTab }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
+  const navRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -20,6 +21,29 @@ export default function Navbar({ activeTab, onSelectTab }: NavbarProps) {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // 활성 메뉴가 바뀔 때 모바일 가로 스크롤 메뉴바를 해당 탭 중앙으로 자동 동기화
+  useEffect(() => {
+    const navEl = navRef.current;
+    if (!navEl || navEl.scrollWidth <= navEl.clientWidth) return;
+
+    const activeBtn = navEl.querySelector<HTMLButtonElement>(
+      `button[data-tab="${activeTab}"]`
+    );
+    if (!activeBtn) return;
+
+    const navRect = navEl.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+    const targetLeft =
+      navEl.scrollLeft +
+      (btnRect.left - navRect.left) -
+      (navRect.width - btnRect.width) / 2;
+
+    navEl.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: "smooth",
+    });
+  }, [activeTab]);
 
   return (
     <header
@@ -53,12 +77,12 @@ export default function Navbar({ activeTab, onSelectTab }: NavbarProps) {
             </svg>
           </span>
 
-          <div className="flex items-baseline gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
             <span className="font-serif-luxury font-extrabold text-lg sm:text-[22px] tracking-tight text-[var(--text-main)] leading-none">
               JI<span className="text-[var(--accent)] font-black">.</span>Stage
             </span>
-            <span className="hidden sm:inline-block font-serif-luxury text-xs sm:text-[13px] tracking-wide text-[#252D42] font-bold leading-none">
-              | by IMAP Studio
+            <span className="font-serif-luxury text-[10px] sm:text-[13px] tracking-wide text-[var(--text-muted)] sm:text-[#252D42] font-semibold sm:font-bold leading-none mt-0.5 sm:mt-0">
+              <span className="hidden sm:inline">| </span>by IMAP Studio
             </span>
           </div>
         </div>
@@ -86,6 +110,8 @@ export default function Navbar({ activeTab, onSelectTab }: NavbarProps) {
       {/* 2단: 긴 가로 구분선 아래 7개 메인 메뉴바 */}
       <div className="w-full border-t border-[var(--border-subtle)]/75 bg-white/60">
         <nav
+          ref={navRef}
+          data-swipe-ignore="true"
           aria-label="주요 메뉴"
           className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 flex items-center justify-start sm:justify-center gap-4 sm:gap-7 md:gap-10 overflow-x-auto"
         >
@@ -95,6 +121,7 @@ export default function Navbar({ activeTab, onSelectTab }: NavbarProps) {
               <button
                 key={item.tab}
                 type="button"
+                data-tab={item.tab}
                 onClick={() => onSelectTab(item.tab)}
                 aria-current={isActive ? "page" : undefined}
                 className={`relative py-2.5 text-sm sm:text-[15px] tracking-tight transition-colors duration-200 cursor-pointer whitespace-nowrap border-b-2 ${

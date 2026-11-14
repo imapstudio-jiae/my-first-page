@@ -23,7 +23,7 @@ export const SITE_CONFIG = {
   brandTitle: "JI.Stage",
   tagline: "음악과 움직임을 통해 일상에 새로운 감각을 더합니다",
   description:
-    "음악을 배우고, 몸을 움직이고, 생각을 나누는 문화 공간 지애(Jiae)의 JI.Stage입니다.",
+    "IMAP 스튜디오가 제안하는 일상의 음악과 연습, 그리고 문화 기획 프로그램 파트 JI.Stage",
   email: "jeje423914@gmail.com",
   phone: "010-0000-0000",
   location: "서울시",
@@ -56,7 +56,7 @@ export const SITE_CONFIG = {
   // 메인 내비게이션 메뉴 (7대 전용 뷰)
   navItems: [
     { tab: "home", label: "홈", href: "#home", desc: "메인 & 핵심 무대" },
-    { tab: "about", label: "스튜디오 소개", href: "#about", desc: "기획 철학 & 강사진" },
+    { tab: "about", label: "Stage 소개", href: "#about", desc: "기획 철학 & 강사진" },
     { tab: "classes", label: "클래스 안내", href: "#classes", desc: "클래스 라인업 · 공간 안내" },
     { tab: "b2b", label: "기관·기업 출강", href: "#b2b", desc: "맞춤형 문화 기획" },
     { tab: "notices", label: "공지·소식", href: "#notices", desc: "모집 · 출강 · 기획 소식" },

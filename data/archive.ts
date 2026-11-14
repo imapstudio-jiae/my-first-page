@@ -17,17 +17,6 @@ export interface ArchiveItem {
 
 export const ARCHIVE_ITEMS: ArchiveItem[] = [
   {
-    id: "arch-0",
-    type: "youtube",
-    title: "안개(정훈희) - 연주 김지애",
-    date: "2026.11",
-    description:
-      "기타의 섬세한 울림으로 연주한 정훈희의 '안개'. 아틀리에의 고요하고 깊은 정서를 담은 기타 연주 영상입니다.",
-    tags: ["#기타연주", "#안개", "#어쿠스틱기타", "#IMAP"],
-    youtubeId: "uyb5qDX3Wkk",
-    youtubeUrl: "https://youtu.be/uyb5qDX3Wkk",
-  },
-  {
     id: "arch-0b",
     type: "youtube",
     title: "봄날은 간다ㅣ백설희ㅣ기타솔로ㅣ편곡 연주 김인웅",
@@ -37,6 +26,17 @@ export const ARCHIVE_ITEMS: ArchiveItem[] = [
     tags: ["#기타솔로", "#봄날은간다", "#핑거스타일", "#IMAP"],
     youtubeId: "pn2bCylCZrM",
     youtubeUrl: "https://youtu.be/pn2bCylCZrM",
+  },
+  {
+    id: "arch-0",
+    type: "youtube",
+    title: "안개(정훈희) - 연주 김지애",
+    date: "2026.11",
+    description:
+      "기타의 섬세한 울림으로 연주한 정훈희의 '안개'. 아틀리에의 고요하고 깊은 정서를 담은 기타 연주 영상입니다.",
+    tags: ["#기타연주", "#안개", "#어쿠스틱기타", "#IMAP"],
+    youtubeId: "uyb5qDX3Wkk",
+    youtubeUrl: "https://youtu.be/uyb5qDX3Wkk",
   },
   {
     id: "arch-0c",

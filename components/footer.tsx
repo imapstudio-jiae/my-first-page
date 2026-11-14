@@ -16,16 +16,16 @@ export default function Footer({ onSelectTab }: FooterProps = {}) {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12 pb-10 border-b border-[var(--border-subtle)]">
           {/* Brand & Identity Column */}
           <div className="md:col-span-5 space-y-4">
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-baseline gap-2.5">
               <span className="font-serif-luxury font-bold text-2xl text-[var(--text-main)]">
                 JI<span className="text-[var(--accent)] font-black">.</span>Stage
               </span>
-              <span className="font-serif-luxury text-xs text-[var(--text-muted)] font-medium">
-                ㅣ by IMAP Studio
+              <span className="font-serif-luxury text-xs text-[var(--text-muted)] font-semibold tracking-wide">
+                | by IMAP Studio
               </span>
             </div>
             <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed max-w-sm">
-              음악을 배우고, 몸을 움직이고, 생각을 나누는 문화 기획 스튜디오입니다.
+              IMAP 스튜디오가 제안하는 일상의 음악과 연습, 그리고 문화 기획 프로그램 파트입니다.
             </p>
             <div className="text-xs text-[var(--text-subtle)] space-y-1">
               <p>📍 위치: 경기도 광명시 도덕로 56 (JI.Stage)</p>
@@ -109,7 +109,7 @@ export default function Footer({ onSelectTab }: FooterProps = {}) {
 
         {/* Bottom Copyright */}
         <div className="pt-7 flex flex-col sm:flex-row items-center justify-between text-xs text-[var(--text-subtle)] gap-3">
-          <p>© {new Date().getFullYear()} {SITE_CONFIG.name} ㅣ by IMAP Studio. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {SITE_CONFIG.name} | by IMAP Studio. All rights reserved.</p>
           <a href="#" className="hover:underline text-[var(--primary)]">
             맨 위로 이동 ↑
           </a>

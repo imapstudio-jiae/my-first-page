@@ -46,7 +46,7 @@ export default function ArchiveSection() {
             아카이브
           </h1>
           <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
-            JI.Stage의 기타 연주 영상과 무대, 움직임 기록, 그리고 일상 속 생각들을 단정하게 모았습니다.
+            IMAP Studio의 기타리스트와 강사진의 연주영상, 이들이 만드는 크고 작은 무대와 활동, 그리고 일상 속 생각들을 모았습니다.
           </p>
         </div>
 

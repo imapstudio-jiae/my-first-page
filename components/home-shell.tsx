@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import type { PageTab } from "@/data/site-config";
+import { useState, useRef, useEffect, useCallback, type TouchEvent } from "react";
+import { SITE_CONFIG, type PageTab } from "@/data/site-config";
 import Navbar from "./navbar";
 import Footer from "./footer";
 import InquiryModal, { openInquiryModal } from "./inquiry-modal";
@@ -11,6 +11,66 @@ import ArchiveSection from "./archive-section";
 import B2BInquiryForm from "./b2b-inquiry-form";
 import HighlightBanner from "./highlight-banner";
 import { NOTICE_ITEMS, type NoticeBadgeTone } from "@/data/notices";
+import { FAQ_ITEMS } from "@/data/faq";
+import { CLASS_ITEMS, HOST_INFO, STUDIO_INFO } from "@/data/classes";
+
+type SlideDirection = "next" | "prev" | "fade";
+
+const MOBILE_MAX_WIDTH = 768;
+const SWIPE_THRESHOLD_PX = 60;
+
+const SWIPE_TRANSITION_CLASSES: Record<SlideDirection, string> = {
+  next: "animate-slideInRight",
+  prev: "animate-slideInLeft",
+  fade: "animate-fadeIn",
+};
+
+/**
+ * 캐러셀·가로 스크롤 컨테이너·입력 폼 등 자체 제스처를 가지는 영역인지 판별합니다.
+ */
+function isInsideSwipeIgnoredElement(
+  target: EventTarget | null,
+  boundary: HTMLElement
+): boolean {
+  if (!(target instanceof Node)) return false;
+
+  let el: HTMLElement | null =
+    target instanceof HTMLElement ? target : target.parentElement;
+
+  while (el && el !== boundary) {
+    if (
+      el.dataset.swipeIgnore === "true" ||
+      el.getAttribute("aria-roledescription") === "carousel"
+    ) {
+      return true;
+    }
+
+    const tagName = el.tagName;
+    if (
+      tagName === "INPUT" ||
+      tagName === "TEXTAREA" ||
+      tagName === "SELECT" ||
+      tagName === "IFRAME" ||
+      tagName === "VIDEO" ||
+      tagName === "AUDIO" ||
+      el.isContentEditable
+    ) {
+      return true;
+    }
+
+    const overflowX = window.getComputedStyle(el).overflowX;
+    if (
+      (overflowX === "auto" || overflowX === "scroll") &&
+      el.scrollWidth > el.clientWidth + 2
+    ) {
+      return true;
+    }
+
+    el = el.parentElement;
+  }
+
+  return false;
+}
 
 const NOTICE_BADGE_STYLES: Record<NoticeBadgeTone, string> = {
   indigo: "bg-[var(--primary-light)] text-[var(--primary)] border-[var(--primary-border)]",
@@ -19,65 +79,153 @@ const NOTICE_BADGE_STYLES: Record<NoticeBadgeTone, string> = {
   sky: "bg-[var(--sky-light)] text-[var(--sky)] border-[var(--sky-border)]",
 };
 
-const FAQ_ITEMS = [
-  {
-    q: "악기를 한 번도 다뤄보지 않았거나 몸이 뻣뻣해도 클래스에 참여할 수 있나요?",
-    a: "네, 물론입니다. JI.Stage의 모든 클래스는 악기를 처음 접하거나 평소 스트레칭이 낯선 분도 편안하게 따라오실 수 있도록 소수 인원으로 천천히 호흡을 맞추며 진행합니다. 숙련도보다 자신의 속도로 음악과 움직임을 경험하는 데 초점을 둡니다.",
-  },
-  {
-    q: "개인 악기(기타)나 스트레칭 매트를 직접 챙겨가야 하나요?",
-    a: "공간 내에 연습용 어쿠스틱 기타와 스트레칭 매트·소도구가 모두 준비되어 있어 별도의 장비 없이 가벼운 마음으로 오셔도 됩니다. 개인 악기를 지참해 수업을 듣고 싶으신 경우에도 편하게 가져오실 수 있습니다.",
-  },
-  {
-    q: "도서관이나 기업 복지 담당자인데, 원데이 특강 외에 10~20회 정기 동아리 레슨도 가능한가요?",
-    a: "네, 가능합니다. 일회성 북 콘서트나 힐링 워크숍뿐만 아니라 기업 사내 동아리, 문화재단 생활예술 지원사업, 복지관 등을 대상으로 10~20회차 이상 꾸준히 이어가는 정기 출강 커리큘럼도 맞춤형으로 운영하고 있습니다.",
-  },
-  {
-    q: "출강 의뢰 시 강사진 섭외와 커리큘럼 기획까지 모두 진행되나요?",
-    a: "네, 기관의 공간 환경과 참여 대상, 예산 및 일정만 공유해 주시면 적합한 전문 강사진(기타 연주자, 발레·댄스 강사, 독서 지도자, 북 큐레이터) 매칭부터 세부 커리큘럼 구성, 현장 진행까지 원스톱으로 기획해 제안드립니다.",
-  },
-  {
-    q: "클래스 신청이나 출강·제휴 사전 상담은 어떻게 진행되나요?",
-    a: "상단의 [프로그램 신청] 또는 [출강 · 공간 제휴 문의] 버튼을 통해 간단한 연락처와 희망 내용을 남겨주시면, 확인 후 담당자가 순차적으로 연락드려 일정과 세부 사항을 차분히 안내해 드립니다.",
-  },
-  {
-    q: "혼자 신청해도 어색하지 않을까요? 주로 어떤 분들이 참여하시나요?",
-    a: "전체 참여자의 80% 이상이 혼자 신청해 오시는 분들입니다. 4~6인 내외의 소수 정예로 음악과 스트레칭, 책 속 문장에 자연스럽게 집중하는 분위기라 처음 오셔도 부담 없이 편안하게 어울리실 수 있습니다.",
-  },
-  {
-    q: "정기 레슨이나 소모임 수강 중 부득이하게 결석하면 보강이나 일정 조율이 가능한가요?",
-    a: "개인 레슨은 사전 연락 시 요일·시간 조율이 가능하며, 소그룹 클래스의 경우에도 다른 요일 클래스 교차 참여나 개인 연습 가이드 안내 등 유연하게 보강하실 수 있도록 조율해 드립니다.",
-  },
-  {
-    q: "기관·도서관·기업 출강 시 강사료 결제나 세금계산서 등 행정 서류 처리도 지원되나요?",
-    a: "네, 가능합니다. 기관 및 기업의 지출 절차에 맞춰 공식 견적서, 커리큘럼 제안서, 강사 프로필을 사전에 제공해 드리며 세금계산서 발행 및 정산 서류 처리까지 원활하게 지원해 드립니다.",
-  },
-];
-
 export default function HomeShell() {
   const [activeTab, setActiveTab] = useState<PageTab>("home");
+  const [slideDirection, setSlideDirection] = useState<SlideDirection>("fade");
+  const [swipeToastLabel, setSwipeToastLabel] = useState<string | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [openNoticeId, setOpenNoticeId] = useState<string | null>(
     NOTICE_ITEMS[0]?.id ?? null
   );
 
-  const handleSelectTab = (tab: PageTab) => {
-    setActiveTab(tab);
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const swipeToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (swipeToastTimerRef.current) {
+        clearTimeout(swipeToastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const navigateToTab = useCallback(
+    (tab: PageTab, direction?: SlideDirection, showSwipeFeedback = false) => {
+      if (tab !== activeTab) {
+        let resolvedDirection: SlideDirection = direction ?? "fade";
+        if (!direction) {
+          const currentIndex = SITE_CONFIG.navItems.findIndex(
+            (item) => item.tab === activeTab
+          );
+          const nextIndex = SITE_CONFIG.navItems.findIndex(
+            (item) => item.tab === tab
+          );
+          if (currentIndex !== -1 && nextIndex !== -1) {
+            resolvedDirection = nextIndex > currentIndex ? "next" : "prev";
+          }
+        }
+        setSlideDirection(resolvedDirection);
+        setActiveTab(tab);
+      }
+
+      if (showSwipeFeedback) {
+        const matched = SITE_CONFIG.navItems.find((item) => item.tab === tab);
+        if (matched) {
+          setSwipeToastLabel(matched.label);
+          if (swipeToastTimerRef.current) {
+            clearTimeout(swipeToastTimerRef.current);
+          }
+          swipeToastTimerRef.current = setTimeout(() => {
+            setSwipeToastLabel(null);
+          }, 1300);
+        }
+      }
+
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [activeTab]
+  );
+
+  const handleSelectTab = useCallback(
+    (tab: PageTab) => {
+      navigateToTab(tab);
+    },
+    [navigateToTab]
+  );
+
+  const handleTouchStart = (e: TouchEvent<HTMLElement>) => {
+    if (
+      typeof window === "undefined" ||
+      window.innerWidth > MOBILE_MAX_WIDTH ||
+      document.body.style.overflow === "hidden" ||
+      e.touches.length !== 1 ||
+      isInsideSwipeIgnoredElement(e.target, e.currentTarget)
+    ) {
+      touchStartRef.current = null;
+      return;
     }
+
+    touchStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    };
   };
+
+  const handleTouchEnd = (e: TouchEvent<HTMLElement>) => {
+    if (!touchStartRef.current) return;
+
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+
+    if (
+      typeof window === "undefined" ||
+      window.innerWidth > MOBILE_MAX_WIDTH ||
+      document.body.style.overflow === "hidden" ||
+      e.touches.length > 0 ||
+      e.changedTouches.length !== 1
+    ) {
+      return;
+    }
+
+    const endTouch = e.changedTouches[0];
+    const deltaX = endTouch.clientX - start.x;
+    const deltaY = endTouch.clientY - start.y;
+
+    // 가로 이동 거리가 세로 이동 거리보다 뚜렷하게 크고 최소 60px 이상일 때만 전환
+    if (
+      Math.abs(deltaX) < SWIPE_THRESHOLD_PX ||
+      Math.abs(deltaX) <= Math.abs(deltaY) * 1.2
+    ) {
+      return;
+    }
+
+    const navItems = SITE_CONFIG.navItems;
+    const currentIndex = navItems.findIndex((item) => item.tab === activeTab);
+    if (currentIndex === -1 || navItems.length <= 1) return;
+
+    const isNext = deltaX < 0;
+    const nextIndex = isNext
+      ? (currentIndex + 1) % navItems.length
+      : (currentIndex - 1 + navItems.length) % navItems.length;
+    const nextItem = navItems[nextIndex];
+
+    navigateToTab(nextItem.tab, isNext ? "next" : "prev", true);
+  };
+
+  const handleTouchCancel = () => {
+    touchStartRef.current = null;
+  };
+
+  const transitionClass = SWIPE_TRANSITION_CLASSES[slideDirection];
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-[var(--text-main)] relative overflow-hidden">
       <Navbar activeTab={activeTab} onSelectTab={handleSelectTab} />
 
-      <main className="flex-1 relative z-10">
+      <main
+        className="flex-1 relative z-10 overflow-x-clip"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchCancel}
+      >
+        <div key={activeTab} className={transitionClass}>
         {/* ========================================================= */}
         {/* VIEW 1: 홈 (여백이 돋보이는 간결한 히어로 + 3단 핵심 카드) */}
         {/* ========================================================= */}
         {activeTab === "home" && (
-          <div className="animate-fadeIn">
+          <>
             {/* HERO SECTION */}
             <section className="pt-12 pb-16 sm:pt-16 sm:pb-20">
               <div className="max-w-5xl mx-auto px-5 sm:px-8 text-center space-y-6">
@@ -187,14 +335,14 @@ export default function HomeShell() {
                 </div>
               </div>
             </section>
-          </div>
+          </>
         )}
 
         {/* ========================================================= */}
         {/* VIEW 2: [클래스 안내] 페이지 (라인업 3종 + 호스트 및 공간 위치) */}
         {/* ========================================================= */}
         {activeTab === "classes" && (
-          <div className="animate-fadeIn">
+          <>
             <section className="py-16 sm:py-24 bg-white">
               <div className="max-w-6xl mx-auto px-5 sm:px-8">
                 <div className="max-w-2xl mb-14 space-y-3">
@@ -202,118 +350,64 @@ export default function HomeShell() {
                     일상의 감각을 깨우는 JI.Stage 클래스
                   </h1>
                   <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
-                    아늑한 공간에서 소수로 깊이 있게 배우고, 음악과 문장, 움직임으로 일상의 리듬을 회복하는 프로그램입니다.
+                    기타솔로나 합주를 배우고 음악과 문장, 건강한 움직임으로 일상의 리듬을 찾는 프로그램입니다.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  {/* ① 어쿠스틱 기타 소모임 & 개인 레슨 */}
-                  <div className="p-8 rounded-3xl bg-[var(--bg-main)]/45 border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[var(--primary)] hover:shadow-md transition-all">
-                    <div className="space-y-4">
-                      <span className="text-2xl">🎸</span>
-                      <h2 className="font-serif-luxury text-xl font-bold text-[var(--text-main)] leading-snug">
-                        어쿠스틱 기타 소모임 &amp; 개인 레슨
-                      </h2>
-                      <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
-                        좋아하는 곡을 기초 코드부터 핑거스타일 연주까지 차근차근 배우는 기타 레슨 및 소모임입니다. 악기가 없어도 공간 내 기타 대여로 편안하게 시작할 수 있습니다.
-                      </p>
-                      <div className="p-3.5 rounded-2xl bg-white border border-[var(--border-subtle)] text-xs text-[var(--text-muted)] space-y-1">
-                        <p>• <strong>대상:</strong> 입문자부터 경험자까지</p>
-                        <p>• <strong>진행:</strong> 1:1 맞춤 레슨 및 소그룹 연주</p>
-                        <p>• <strong>지원:</strong> 연습용 어쿠스틱 기타 대여</p>
+                  {CLASS_ITEMS.map((item) => (
+                    <div
+                      key={item.id}
+                      className="p-8 rounded-3xl bg-[var(--bg-main)]/45 border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[var(--primary)] hover:shadow-md transition-all"
+                    >
+                      <div className="space-y-4">
+                        <span className="text-2xl">{item.icon}</span>
+                        <h2 className="font-serif-luxury text-xl font-bold text-[var(--text-main)] leading-snug">
+                          {item.title}
+                        </h2>
+                        <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+                          {item.description.split(/(알렉산더 테크닉)/g).map((part, idx) =>
+                            part === "알렉산더 테크닉" ? (
+                              <strong key={idx} className="font-bold text-[var(--text-main)]">
+                                {part}
+                              </strong>
+                            ) : (
+                              part
+                            )
+                          )}
+                        </p>
+                        <div className="p-3.5 rounded-2xl bg-white border border-[var(--border-subtle)] text-xs text-[var(--text-muted)] space-y-1">
+                          {item.highlights.map((hl) => (
+                            <p key={hl.label}>
+                              • <strong>{hl.label}:</strong> {hl.text}
+                            </p>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="pt-6 space-y-4">
+                        <div className="p-3.5 rounded-2xl bg-white border border-[var(--primary-border)] text-xs text-[var(--text-main)] space-y-1.5">
+                          <p className="flex items-start gap-2">
+                            <span className="shrink-0">🗓️</span>
+                            <span>
+                              <strong>요일·시간:</strong> {item.schedule}
+                            </span>
+                          </p>
+                          <p className="flex items-start gap-2">
+                            <span className="shrink-0">💳</span>
+                            <span>
+                              <strong>참가비:</strong> {item.fee}
+                            </span>
+                          </p>
+                        </div>
+                        <InquiryTriggerButton
+                          variant="secondary"
+                          category={item.category}
+                          label={item.buttonLabel}
+                          className="w-full justify-center"
+                        />
                       </div>
                     </div>
-                    <div className="pt-6 space-y-4">
-                      <div className="p-3.5 rounded-2xl bg-white border border-[var(--primary-border)] text-xs text-[var(--text-main)] space-y-1.5">
-                        <p className="flex items-start gap-2">
-                          <span className="shrink-0">🗓️</span>
-                          <span><strong>요일·시간:</strong> 매주 화·목 저녁 7:30 / 토요일 오전 11:00</span>
-                        </p>
-                        <p className="flex items-start gap-2">
-                          <span className="shrink-0">💳</span>
-                          <span><strong>참가비:</strong> 월 4회 120,000원 / 1회 35,000원 (예시)</span>
-                        </p>
-                      </div>
-                      <InquiryTriggerButton
-                        variant="secondary"
-                        category="기타 레슨 / 스튜디오 문의"
-                        label="클래스 신청"
-                        className="w-full justify-center"
-                      />
-                    </div>
-                  </div>
-
-                  {/* ② 책 한 권의 문장과 이야기가 있는 연주 */}
-                  <div className="p-8 rounded-3xl bg-[var(--bg-main)]/45 border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[var(--primary)] hover:shadow-md transition-all">
-                    <div className="space-y-4">
-                      <span className="text-2xl">📖🎶</span>
-                      <h2 className="font-serif-luxury text-xl font-bold text-[var(--text-main)] leading-snug">
-                        책 한 권의 문장과 이야기가 있는 연주
-                      </h2>
-                      <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
-                        선정된 책 한 권의 문장을 함께 읽고 생각을 나눈 뒤, 이야기의 여운에 어울리는 어쿠스틱 기타 라이브 연주를 감상하는 시간입니다.
-                      </p>
-                      <div className="p-3.5 rounded-2xl bg-white border border-[var(--border-subtle)] text-xs text-[var(--text-muted)] space-y-1">
-                        <p>• <strong>정원:</strong> 4~6인 소규모 진행</p>
-                        <p>• <strong>구성:</strong> 문장 낭독 · 깊은 대화 · 기타 연주</p>
-                        <p>• <strong>포함:</strong> 웰컴 티 &amp; 다과 제공</p>
-                      </div>
-                    </div>
-                    <div className="pt-6 space-y-4">
-                      <div className="p-3.5 rounded-2xl bg-white border border-[var(--primary-border)] text-xs text-[var(--text-main)] space-y-1.5">
-                        <p className="flex items-start gap-2">
-                          <span className="shrink-0">🗓️</span>
-                          <span><strong>요일·시간:</strong> 매주 수요일 저녁 7:30 / 토요일 오후 4:00</span>
-                        </p>
-                        <p className="flex items-start gap-2">
-                          <span className="shrink-0">💳</span>
-                          <span><strong>참가비:</strong> 월 4회 100,000원 / 1회 30,000원 (예시)</span>
-                        </p>
-                      </div>
-                      <InquiryTriggerButton
-                        variant="secondary"
-                        category="독서 앙상블 / 문화 프로그램 참여"
-                        label="프로그램 신청"
-                        className="w-full justify-center"
-                      />
-                    </div>
-                  </div>
-
-                  {/* ③ 굳은 몸을 푸는 이완 발레 & 스트레칭 클래스 */}
-                  <div className="p-8 rounded-3xl bg-[var(--bg-main)]/45 border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[var(--primary)] hover:shadow-md transition-all">
-                    <div className="space-y-4">
-                      <span className="text-2xl">🩰</span>
-                      <h2 className="font-serif-luxury text-xl font-bold text-[var(--text-main)] leading-snug">
-                        굳은 몸을 푸는 이완 발레 &amp; 스트레칭 클래스
-                      </h2>
-                      <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
-                        일상 속 굳어진 어깨와 허리, 코어의 긴장을 호흡과 함께 부드럽게 풀어주는 이완 발레 및 스트레칭 클래스입니다. 유연하지 않아도 누구나 참여할 수 있습니다.
-                      </p>
-                      <div className="p-3.5 rounded-2xl bg-white border border-[var(--border-subtle)] text-xs text-[var(--text-muted)] space-y-1">
-                        <p>• <strong>대상:</strong> 자세 교정과 이완이 필요한 분</p>
-                        <p>• <strong>구성:</strong> 호흡 정렬 · 발레 스트레칭 · 바디 릴리즈</p>
-                        <p>• <strong>준비물:</strong> 편안한 운동복</p>
-                      </div>
-                    </div>
-                    <div className="pt-6 space-y-4">
-                      <div className="p-3.5 rounded-2xl bg-white border border-[var(--primary-border)] text-xs text-[var(--text-main)] space-y-1.5">
-                        <p className="flex items-start gap-2">
-                          <span className="shrink-0">🗓️</span>
-                          <span><strong>요일·시간:</strong> 매주 수·금 오전 11:00 / 목요일 저녁 8:00</span>
-                        </p>
-                        <p className="flex items-start gap-2">
-                          <span className="shrink-0">💳</span>
-                          <span><strong>참가비:</strong> 월 4회 100,000원 / 1회 30,000원 (예시)</span>
-                        </p>
-                      </div>
-                      <InquiryTriggerButton
-                        variant="secondary"
-                        category="독서 앙상블 / 문화 프로그램 참여"
-                        label="클래스 신청"
-                        className="w-full justify-center"
-                      />
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
             </section>
@@ -337,29 +431,27 @@ export default function HomeShell() {
                       <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 border-[var(--border-subtle)] shadow-sm shrink-0 bg-[var(--bg-subtle)]">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src="/card_lesson.jpg"
-                          alt="JI.Stage 호스트 JI 프로필"
+                          src={HOST_INFO.image}
+                          alt={`JI.Stage ${HOST_INFO.name} 프로필`}
                           className="w-full h-full object-cover"
                         />
                       </div>
                       <div className="space-y-1">
                         <h3 className="font-serif-luxury text-2xl font-bold text-[var(--text-main)]">
-                          호스트 JI
+                          {HOST_INFO.name}
                         </h3>
                         <p className="text-xs sm:text-sm font-medium text-[var(--primary)]">
-                          기타리스트 · 무브먼트 가이드 · 문화 기획 스튜디오 운영
+                          {HOST_INFO.role}
                         </p>
                       </div>
                     </div>
 
                     <div className="space-y-4">
                       <p className="font-serif-luxury text-base sm:text-lg font-bold text-[var(--text-main)] leading-relaxed">
-                        &ldquo;각자의 자리에서 빛나는 좋은 예술가·전문가들과 함께, 바쁜 일상 속 당신이 자기만의 리듬과 감각을 되찾는 무대를 만듭니다. 소규모 모임부터 기업·기관 출강까지 진심을 담아 기획합니다.&rdquo;
+                        &ldquo;{HOST_INFO.quote}&rdquo;
                       </p>
                       <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-loose">
-                        기타 연주와 레슨, 성인 발레와 움직임, 그리고 책과 사람이 만나는 독서 앙상블을 꾸준히 기획해 왔습니다.
-                        이제는 각 분야의 검증된 독서 지도자·북 큐레이터·연주자·댄스 강사진과 함께 공간 내 클래스는 물론
-                        도서관·기업·서점 출강을 통해 더 많은 일상에 다정한 예술을 전하고 있습니다.
+                        {HOST_INFO.bio}
                       </p>
                     </div>
                   </div>
@@ -375,37 +467,31 @@ export default function HomeShell() {
                     <div className="space-y-3.5 text-xs sm:text-sm text-[var(--text-muted)]">
                       <div className="p-4 rounded-2xl bg-[var(--bg-main)]/55 border border-[var(--border-subtle)] space-y-1">
                         <p className="font-bold text-[var(--text-main)]">📍 공간 위치</p>
-                        <p className="leading-relaxed">
-                          경기도 광명시 도덕로 56 (지하철 7호선 광명사거리역 인근)
-                        </p>
+                        <p className="leading-relaxed">{STUDIO_INFO.address}</p>
                       </div>
 
                       <div className="p-4 rounded-2xl bg-[var(--bg-main)]/55 border border-[var(--border-subtle)] space-y-1">
                         <p className="font-bold text-[var(--text-main)]">🏡 운영 방식</p>
-                        <p className="leading-relaxed">
-                          소수 정예 사전 예약제 운영
-                        </p>
+                        <p className="leading-relaxed">{STUDIO_INFO.mode}</p>
                       </div>
 
                       <div className="p-4 rounded-2xl bg-[var(--bg-main)]/55 border border-[var(--border-subtle)] space-y-1">
                         <p className="font-bold text-[var(--text-main)]">🕰️ 운영 시간</p>
-                        <p className="leading-relaxed">
-                          평일 11:00 – 21:00 / 주말 정기 모임 및 출강·기획 미팅 운영
-                        </p>
+                        <p className="leading-relaxed">{STUDIO_INFO.hours}</p>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
             </section>
-          </div>
+          </>
         )}
 
         {/* ========================================================= */}
         {/* VIEW 3: [기관·기업 출강] 페이지 (진한 네이비/다크 톤 강조 박스) */}
         {/* ========================================================= */}
         {activeTab === "b2b" && (
-          <div className="animate-fadeIn">
+          <>
             <section className="py-16 sm:py-24 bg-[var(--primary-dark)] text-white">
               <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-14">
                 <div className="max-w-3xl space-y-4">
@@ -460,14 +546,14 @@ export default function HomeShell() {
                 <B2BInquiryForm />
               </div>
             </section>
-          </div>
+          </>
         )}
 
         {/* ========================================================= */}
         {/* VIEW 4: [공지·소식] 페이지 (리스트형 게시판 + 클릭 시 상세 펼침) */}
         {/* ========================================================= */}
         {activeTab === "notices" && (
-          <div className="animate-fadeIn">
+          <>
             <section className="py-16 sm:py-24 bg-white">
               <div className="max-w-4xl mx-auto px-5 sm:px-8">
                 <div className="mb-12 space-y-3">
@@ -575,23 +661,19 @@ export default function HomeShell() {
                 </div>
               </div>
             </section>
-          </div>
+          </>
         )}
 
         {/* ========================================================= */}
         {/* VIEW 5: [아카이브] 페이지 (대표 영상/글 그리드 + 채널 더보기 버튼) */}
         {/* ========================================================= */}
-        {activeTab === "archive" && (
-          <div className="animate-fadeIn">
-            <ArchiveSection />
-          </div>
-        )}
+        {activeTab === "archive" && <ArchiveSection />}
 
         {/* ========================================================= */}
         {/* VIEW 5: [스튜디오 소개] 페이지 (기획 철학 & 강사진 소개) */}
         {/* ========================================================= */}
         {activeTab === "about" && (
-          <div className="animate-fadeIn">
+          <>
             {/* 상단 기획 철학 & IMAP Studio 연결 소개 */}
             <section className="py-16 sm:py-24 bg-white">
               <div className="max-w-5xl mx-auto px-5 sm:px-8 space-y-12">
@@ -603,7 +685,7 @@ export default function HomeShell() {
                     각자의 자리에서 조용히 빛나는 좋은 예술가·전문가들과 연결하여, 바쁜 일상 속 당신이 자기만의 리듬과 감각을 되찾는 무대를 만듭니다.
                   </h1>
                   <p className="text-sm sm:text-base text-[var(--text-muted)] leading-loose">
-                    JI.Stage는 오프라인 음악 스튜디오 &lsquo;IMAP Studio&rsquo;의 탄탄한 연주·레슨 인프라를 기반으로 출발한 문화 기획 스튜디오입니다. 음악(기타)과 움직임(발레·스트레칭), 그리고 이야기(책)가 일상 속에서 과장 없이 자연스럽게 어우러지는 시간을 기획합니다.
+                    JI.Stage는 오프라인 음악 스튜디오 &lsquo;IMAP Studio&rsquo;의 연주·레슨 인프라에 기반한 문화 기획 파트입니다. 음악(기타)과 움직임(발레·스트레칭), 그리고 이야기(책)가 일상 속에서 과장 없이 자연스럽게 어우러지는 시간을 기획합니다.
                   </p>
                 </div>
 
@@ -629,7 +711,7 @@ export default function HomeShell() {
                       몸의 이완 · 호흡과 움직임
                     </h2>
                     <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
-                      하루 종일 굳어 있던 어깨와 마음을 부드러운 이완 발레·스트레칭으로 풀어내며, 내 몸의 신호에 귀 기울이는 고요한 움직임의 시간을 제안합니다.
+                      악기를 연습하며 힘을 줬던 부분이나 피로한 자세, 일상을 살며 굳어있던 어깨와 마음을 풀어내며, 내 몸의 신호에 귀 기울이는 시간을 제안합니다.
                     </p>
                   </div>
 
@@ -641,7 +723,7 @@ export default function HomeShell() {
                       이야기의 연결 · 책과 사람
                     </h2>
                     <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
-                      선정된 책 속 한 문장과 어쿠스틱 연주가 만나 생각을 나누는 자리로 이어집니다. 아늑한 공간에서 시작해 도서관과 기업, 다양한 문화 공간으로 확장합니다.
+                      좋은 글과 음악이 만나 생각을 나누는 자리로 이어집니다. 아늑한 공간에서 둘, 셋이 시작해 도서관과 기업, 다양한 모임으로 확장합니다.
                     </p>
                   </div>
                 </div>
@@ -735,14 +817,14 @@ export default function HomeShell() {
                 </div>
               </div>
             </section>
-          </div>
+          </>
         )}
 
         {/* ========================================================= */}
         {/* VIEW 6: [FAQ (자주 묻는 질문)] 페이지 (아코디언 UI) */}
         {/* ========================================================= */}
         {activeTab === "faq" && (
-          <div className="animate-fadeIn">
+          <>
             <section className="py-16 sm:py-24 bg-white">
               <div className="max-w-3xl mx-auto px-5 sm:px-8">
                 <div className="mb-12 space-y-3">
@@ -835,9 +917,37 @@ export default function HomeShell() {
                 </div>
               </div>
             </section>
-          </div>
+          </>
         )}
+        </div>
       </main>
+
+      {/* 모바일 스와이프 전환 시 현재 이동한 메뉴를 알리는 하단 피드백 배지 */}
+      {swipeToastLabel && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="md:hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40 pointer-events-none animate-fadeIn"
+        >
+          <div className="px-4 py-2 rounded-full bg-[var(--primary-dark)]/92 text-white backdrop-blur-md shadow-lg border border-white/15 flex items-center gap-2.5 whitespace-nowrap">
+            <span className="text-xs font-bold tracking-tight">
+              {swipeToastLabel}
+            </span>
+            <span className="flex items-center gap-1" aria-hidden="true">
+              {SITE_CONFIG.navItems.map((item) => (
+                <span
+                  key={item.tab}
+                  className={`h-1.5 rounded-full transition-all duration-200 ${
+                    item.tab === activeTab
+                      ? "w-3.5 bg-[var(--accent-vibrant)]"
+                      : "w-1.5 bg-white/35"
+                  }`}
+                />
+              ))}
+            </span>
+          </div>
+        </div>
+      )}
 
       <Footer onSelectTab={handleSelectTab} />
       <InquiryModal />
