@@ -246,7 +246,7 @@ export default function HomeShell() {
             </section>
 
             {/* 히어로 바로 아래: 3단 핵심 카드 */}
-            <section className="pb-24 sm:pb-32">
+            <section className="pb-16 sm:pb-24">
               <div className="max-w-6xl mx-auto px-5 sm:px-8">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
                   {/* 카드 1: 소모임 & 레슨 */}
@@ -335,84 +335,8 @@ export default function HomeShell() {
                 </div>
               </div>
             </section>
-          </>
-        )}
 
-        {/* ========================================================= */}
-        {/* VIEW 2: [클래스 안내] 페이지 (라인업 3종 + 호스트 및 공간 위치) */}
-        {/* ========================================================= */}
-        {activeTab === "classes" && (
-          <>
-            <section className="py-16 sm:py-24 bg-white">
-              <div className="max-w-6xl mx-auto px-5 sm:px-8">
-                <div className="max-w-2xl mb-14 space-y-3">
-                  <h1 className="font-serif-luxury text-3xl sm:text-4xl font-bold text-[var(--text-main)] tracking-tight">
-                    일상의 감각을 깨우는 JI.Stage 클래스
-                  </h1>
-                  <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
-                    기타솔로나 합주를 배우고 음악과 문장, 건강한 움직임으로 일상의 리듬을 찾는 프로그램입니다.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  {CLASS_ITEMS.map((item) => (
-                    <div
-                      key={item.id}
-                      className="p-8 rounded-3xl bg-[var(--bg-main)]/45 border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[var(--primary)] hover:shadow-md transition-all"
-                    >
-                      <div className="space-y-4">
-                        <span className="text-2xl">{item.icon}</span>
-                        <h2 className="font-serif-luxury text-xl font-bold text-[var(--text-main)] leading-snug">
-                          {item.title}
-                        </h2>
-                        <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
-                          {item.description.split(/(알렉산더 테크닉)/g).map((part, idx) =>
-                            part === "알렉산더 테크닉" ? (
-                              <strong key={idx} className="font-bold text-[var(--text-main)]">
-                                {part}
-                              </strong>
-                            ) : (
-                              part
-                            )
-                          )}
-                        </p>
-                        <div className="p-3.5 rounded-2xl bg-white border border-[var(--border-subtle)] text-xs text-[var(--text-muted)] space-y-1">
-                          {item.highlights.map((hl) => (
-                            <p key={hl.label}>
-                              • <strong>{hl.label}:</strong> {hl.text}
-                            </p>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="pt-6 space-y-4">
-                        <div className="p-3.5 rounded-2xl bg-white border border-[var(--primary-border)] text-xs text-[var(--text-main)] space-y-1.5">
-                          <p className="flex items-start gap-2">
-                            <span className="shrink-0">🗓️</span>
-                            <span>
-                              <strong>요일·시간:</strong> {item.schedule}
-                            </span>
-                          </p>
-                          <p className="flex items-start gap-2">
-                            <span className="shrink-0">💳</span>
-                            <span>
-                              <strong>참가비:</strong> {item.fee}
-                            </span>
-                          </p>
-                        </div>
-                        <InquiryTriggerButton
-                          variant="secondary"
-                          category={item.category}
-                          label={item.buttonLabel}
-                          className="w-full justify-center"
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {/* 하단: 호스트 소개 및 공간 위치 안내 섹션 */}
+            {/* 호스트 소개 및 공간 위치 안내 + 모브랜드 IMAP Studio 연결 섹션 */}
             <section className="py-16 sm:py-24 border-t border-[var(--border-subtle)] bg-[var(--bg-main)]">
               <div className="max-w-6xl mx-auto px-5 sm:px-8">
                 <div className="max-w-2xl mb-10 space-y-3">
@@ -505,6 +429,83 @@ export default function HomeShell() {
                 </div>
               </div>
             </section>
+          </>
+        )}
+
+        {/* ========================================================= */}
+        {/* VIEW 2: [클래스 안내] 페이지 (라인업 3종) */}
+        {/* ========================================================= */}
+        {activeTab === "classes" && (
+          <>
+            <section className="py-16 sm:py-24 bg-white">
+              <div className="max-w-6xl mx-auto px-5 sm:px-8">
+                <div className="max-w-2xl mb-14 space-y-3">
+                  <h1 className="font-serif-luxury text-3xl sm:text-4xl font-bold text-[var(--text-main)] tracking-tight">
+                    일상의 감각을 깨우는 JI.Stage 클래스
+                  </h1>
+                  <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
+                    기타솔로나 합주를 배우고 음악과 문장, 건강한 움직임으로 일상의 리듬을 찾는 프로그램입니다.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  {CLASS_ITEMS.map((item) => (
+                    <div
+                      key={item.id}
+                      className="p-8 rounded-3xl bg-[var(--bg-main)]/45 border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[var(--primary)] hover:shadow-md transition-all"
+                    >
+                      <div className="space-y-4">
+                        <span className="text-2xl">{item.icon}</span>
+                        <h2 className="font-serif-luxury text-xl font-bold text-[var(--text-main)] leading-snug">
+                          {item.title}
+                        </h2>
+                        <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+                          {item.description.split(/(알렉산더 테크닉)/g).map((part, idx) =>
+                            part === "알렉산더 테크닉" ? (
+                              <strong key={idx} className="font-bold text-[var(--text-main)]">
+                                {part}
+                              </strong>
+                            ) : (
+                              part
+                            )
+                          )}
+                        </p>
+                        <div className="p-3.5 rounded-2xl bg-white border border-[var(--border-subtle)] text-xs text-[var(--text-muted)] space-y-1">
+                          {item.highlights.map((hl) => (
+                            <p key={hl.label}>
+                              • <strong>{hl.label}:</strong> {hl.text}
+                            </p>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="pt-6 space-y-4">
+                        <div className="p-3.5 rounded-2xl bg-white border border-[var(--primary-border)] text-xs text-[var(--text-main)] space-y-1.5">
+                          <p className="flex items-start gap-2">
+                            <span className="shrink-0">🗓️</span>
+                            <span>
+                              <strong>요일·시간:</strong> {item.schedule}
+                            </span>
+                          </p>
+                          <p className="flex items-start gap-2">
+                            <span className="shrink-0">💳</span>
+                            <span>
+                              <strong>참가비:</strong> {item.fee}
+                            </span>
+                          </p>
+                        </div>
+                        <InquiryTriggerButton
+                          variant="secondary"
+                          category={item.category}
+                          label={item.buttonLabel}
+                          className="w-full justify-center"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+
           </>
         )}
 

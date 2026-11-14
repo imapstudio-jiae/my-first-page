@@ -31,6 +31,17 @@ export default function Footer({ onSelectTab }: FooterProps = {}) {
               <p>📍 위치: 경기도 광명시 도덕로 56 (JI.Stage)</p>
               <p>✉️ 이메일: {SITE_CONFIG.email}</p>
             </div>
+            <div className="pt-1">
+              <a
+                href={SITE_CONFIG.imapStudioUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold bg-white border border-[var(--primary-border)] text-[var(--primary-dark)] hover:bg-[var(--primary)] hover:text-white hover:border-[var(--primary)] transition-all shadow-2xs"
+              >
+                <span>모브랜드 IMAP Studio 바로가기</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
           </div>
 
           {/* Quick Menu Column */}
