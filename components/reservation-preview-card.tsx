@@ -17,7 +17,7 @@ export default function ReservationPreviewCard() {
 
   const cultureTypes = [
     { id: "reading", label: "독서 앙상블" },
-    { id: "movement", label: "무브먼트 & 댄스 살롱" },
+    { id: "movement", label: "무브먼트 & 댄스 클래스" },
     { id: "salon", label: "하우스 콘서트" },
     { id: "collab", label: "공간 대관 및 협업 기획" },
   ];
@@ -111,7 +111,7 @@ export default function ReservationPreviewCard() {
               독서 앙상블 & 문화 기획
             </p>
             <p className="text-[11px] text-[#5E736E] mt-0.5">
-              책과 음악 살롱 · 댄스 워크숍
+              책과 음악 모임 · 댄스 워크숍
             </p>
           </button>
         </div>

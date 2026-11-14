@@ -8,7 +8,10 @@ export interface SocialLink {
   description: string;
 }
 
+export type PageTab = "home" | "about" | "classes" | "b2b" | "notices" | "archive" | "faq";
+
 export interface NavItem {
+  tab: PageTab;
   label: string;
   href: string;
   desc: string;
@@ -50,10 +53,14 @@ export const SITE_CONFIG = {
     },
   },
 
-  // 메인 내비게이션 메뉴 (IMAP STUDIO 제외 후 3대 메뉴 구성)
+  // 메인 내비게이션 메뉴 (7대 전용 뷰)
   navItems: [
-    { label: "ABOUT", href: "#about", desc: "소개 & 일상의 재미" },
-    { label: "CULTURE & PROJECTS", href: "#projects", desc: "독서 앙상블 & 문화 기획" },
-    { label: "ARCHIVE", href: "#archive", desc: "유튜브 영상 & 블로그 기록" },
+    { tab: "home", label: "홈", href: "#home", desc: "메인 & 핵심 무대" },
+    { tab: "about", label: "스튜디오 소개", href: "#about", desc: "기획 철학 & 강사진" },
+    { tab: "classes", label: "클래스 안내", href: "#classes", desc: "클래스 라인업 · 공간 안내" },
+    { tab: "b2b", label: "기관·기업 출강", href: "#b2b", desc: "맞춤형 문화 기획" },
+    { tab: "notices", label: "공지·소식", href: "#notices", desc: "모집 · 출강 · 기획 소식" },
+    { tab: "archive", label: "아카이브", href: "#archive", desc: "유튜브 영상 & 블로그" },
+    { tab: "faq", label: "FAQ", href: "#faq", desc: "자주 묻는 질문" },
   ] as NavItem[],
 };

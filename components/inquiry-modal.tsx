@@ -142,9 +142,6 @@ export default function InquiryModal() {
                   ✦
                 </div>
                 <div>
-                  <span className="text-[10px] tracking-[0.18em] uppercase text-[var(--primary)] font-semibold font-serif-luxury">
-                    Reservation & Inquiry
-                  </span>
                   <h3 className="text-base font-bold text-[var(--text-main)] font-serif-luxury">
                     상담 및 참여 신청
                   </h3>
@@ -207,7 +204,7 @@ export default function InquiryModal() {
                         {
                           val: "독서 앙상블 / 문화 프로그램 참여",
                           icon: "📖",
-                          label: "독서 앙상블·살롱",
+                          label: "이야기가 있는 연주·모임",
                         },
                         {
                           val: "프로젝트 협업 및 대관 문의",

@@ -1,32 +1,34 @@
 "use client";
 
-import { SITE_CONFIG } from "@/data/site-config";
-import SocialLinks from "./social-links";
+import { SITE_CONFIG, type PageTab } from "@/data/site-config";
 import { openInquiryModal } from "./inquiry-modal";
 
-export default function Footer() {
+interface FooterProps {
+  onSelectTab?: (tab: PageTab) => void;
+}
+
+export default function Footer({ onSelectTab }: FooterProps = {}) {
+  const { youtube, naverBlog } = SITE_CONFIG.social;
+
   return (
-    <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-muted)] py-16 transition-colors">
+    <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-muted)] py-14 transition-colors">
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12 pb-12 border-b border-[var(--border-subtle)]">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12 pb-10 border-b border-[var(--border-subtle)]">
           {/* Brand & Identity Column */}
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-xl bg-white border border-[var(--border-subtle)] flex items-center justify-center text-sm shadow-2xs">
-                🎸
-              </span>
               <span className="font-serif-luxury font-bold text-2xl text-[var(--text-main)]">
                 JI<span className="text-[var(--accent)] font-black">.</span>Stage
               </span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-[var(--primary-light)] text-[var(--primary)] border border-[var(--primary-border)] font-semibold">
-                Atelier
+              <span className="font-serif-luxury text-xs text-[var(--text-muted)] font-medium">
+                ㅣ by IMAP Studio
               </span>
             </div>
             <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed max-w-sm">
-              음악을 배우고, 몸을 움직이고, 생각을 나누는 다정한 문화 공간입니다.
+              음악을 배우고, 몸을 움직이고, 생각을 나누는 문화 기획 스튜디오입니다.
             </p>
             <div className="text-xs text-[var(--text-subtle)] space-y-1">
-              <p>📍 위치: 서울시 (JI.Stage 아틀리에)</p>
+              <p>📍 위치: 경기도 광명시 도덕로 56 (JI.Stage)</p>
               <p>✉️ 이메일: {SITE_CONFIG.email}</p>
             </div>
           </div>
@@ -34,60 +36,83 @@ export default function Footer() {
           {/* Quick Menu Column */}
           <div className="md:col-span-3 space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-main)] font-serif-luxury">
-              Navigation
+              Menu
             </h4>
             <ul className="space-y-2 text-sm">
               {SITE_CONFIG.navItems.map((item) => (
                 <li key={item.label}>
-                  <a
-                    href={item.href}
-                    target={item.isExternal ? "_blank" : undefined}
-                    rel={item.isExternal ? "noopener noreferrer" : undefined}
-                    className="hover:text-[var(--primary)] transition-colors flex items-center gap-1.5"
+                  <button
+                    type="button"
+                    onClick={() => onSelectTab?.(item.tab)}
+                    className="hover:text-[var(--primary)] transition-colors flex items-center gap-1.5 cursor-pointer text-left"
                   >
                     <span className="text-xs text-[var(--accent)]">✦</span>
                     <span className="font-medium text-[var(--text-main)]">{item.label}</span>
-                    {item.isExternal && <span className="text-[10px] text-[var(--accent)]">↗</span>}
-                    <span className="text-xs text-[var(--text-subtle)]">({item.desc})</span>
-                  </a>
+                  </button>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* External Social Links & Quick Contact */}
+          {/* Clean Single Social Link Set: YouTube & Naver Blog */}
           <div className="md:col-span-4 space-y-4">
             <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-main)] font-serif-luxury">
-              Connect & Social
+              Channels
             </h4>
             <p className="text-xs text-[var(--text-muted)]">
-              유튜브, 인스타그램, 네이버 블로그에서 다양한 소식과 일상을 만나보세요.
+              연주 영상과 활동 기록을 만나보세요.
             </p>
 
-            {/* Social Links Badge Buttons */}
-            <SocialLinks variant="footer" />
+            {/* 단 1세트: YouTube & Naver Blog 링크 */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href={youtube.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[var(--border-subtle)] hover:border-[var(--accent)] text-xs font-semibold text-[var(--text-main)] transition-colors shadow-2xs"
+              >
+                <svg
+                  className="w-3.5 h-3.5 text-[#E11D48] fill-current shrink-0"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                </svg>
+                <span>YouTube</span>
+              </a>
 
-            <div className="pt-2">
+              <a
+                href={naverBlog.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[var(--border-subtle)] hover:border-[var(--primary)] text-xs font-semibold text-[var(--text-main)] transition-colors shadow-2xs"
+              >
+                <span className="w-4 h-4 rounded-full bg-[#03C75A] text-white flex items-center justify-center text-[10px] font-black leading-none shrink-0">
+                  N
+                </span>
+                <span>Naver Blog</span>
+              </a>
+            </div>
+
+            <div className="pt-1">
               <button
+                type="button"
                 onClick={() => openInquiryModal("일반 문의")}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-white border border-[var(--border-subtle)] hover:bg-[var(--primary-light)] text-xs font-bold text-[var(--text-main)] shadow-xs transition-all active:scale-95 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[var(--border-subtle)] hover:bg-[var(--primary-light)] text-xs font-bold text-[var(--text-main)] shadow-2xs transition-colors cursor-pointer"
               >
                 <span className="text-[var(--accent)]">✦</span>
-                <span>모임 & 문화 프로그램 문의</span>
-                <span>→</span>
+                <span>문의하기</span>
               </button>
             </div>
           </div>
         </div>
 
         {/* Bottom Copyright */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-[var(--text-subtle)] gap-3">
-          <p>© {new Date().getFullYear()} {SITE_CONFIG.name}. All rights reserved.</p>
-          <p className="flex items-center gap-3">
-            <span>Culture & Movement Atelier</span>
-            <span>•</span>
-            <a href="#" className="hover:underline text-[var(--primary)]">맨 위로 이동 ↑</a>
-          </p>
+        <div className="pt-7 flex flex-col sm:flex-row items-center justify-between text-xs text-[var(--text-subtle)] gap-3">
+          <p>© {new Date().getFullYear()} {SITE_CONFIG.name} ㅣ by IMAP Studio. All rights reserved.</p>
+          <a href="#" className="hover:underline text-[var(--primary)]">
+            맨 위로 이동 ↑
+          </a>
         </div>
       </div>
     </footer>

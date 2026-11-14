@@ -3,18 +3,26 @@
 import { useState } from "react";
 
 const PROGRAM_TYPES = [
-  "북 콘서트 & 어쿠스틱 살롱",
+  "북 콘서트 & 어쿠스틱 연주",
   "책과 움직임의 테라피",
-  "음악과 움직임 (연주 감상 & 스트레칭)",
+  "음악과 움직임 (연주 감상과 스트레칭)",
   "기업 복지 · 기관 동아리 정기 레슨 (다회차)",
   "기타 맞춤형 기획 문의",
 ];
 
-export default function B2BInquiryForm() {
+interface B2BInquiryFormProps {
+  isModal?: boolean;
+  onClose?: () => void;
+}
+
+export default function B2BInquiryForm({
+  isModal = false,
+  onClose,
+}: B2BInquiryFormProps = {}) {
   const [orgName, setOrgName] = useState("");
   const [contact, setContact] = useState("");
   const [selectedTypes, setSelectedTypes] = useState<string[]>([
-    "북 콘서트 & 어쿠스틱 살롱",
+    "북 콘서트 & 어쿠스틱 연주",
   ]);
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -73,7 +81,7 @@ export default function B2BInquiryForm() {
   const handleReset = () => {
     setOrgName("");
     setContact("");
-    setSelectedTypes(["북 콘서트 & 어쿠스틱 살롱"]);
+    setSelectedTypes(["북 콘서트 & 어쿠스틱 연주"]);
     setMessage("");
     setErrorMessage("");
     setIsSubmitted(false);
@@ -81,19 +89,32 @@ export default function B2BInquiryForm() {
 
   return (
     <div
-      id="b2b-inquiry"
-      className="scroll-mt-24 rounded-3xl bg-white text-[var(--text-main)] border border-[var(--border-subtle)] p-6 sm:p-10 shadow-xl"
+      id={isModal ? undefined : "b2b-inquiry"}
+      className={
+        isModal
+          ? "rounded-3xl bg-white text-[var(--text-main)] p-6 sm:p-8"
+          : "scroll-mt-24 rounded-3xl bg-white text-[var(--text-main)] border border-[var(--border-subtle)] p-6 sm:p-10 shadow-xl"
+      }
     >
-      <div className="mb-6 space-y-2">
-        <span className="text-xs font-bold text-[var(--accent)] tracking-wider uppercase">
-          Quick Proposal &amp; Inquiry
-        </span>
-        <h3 className="font-serif-luxury text-2xl sm:text-3xl font-bold text-[var(--text-main)]">
-          출강 · 공간 제휴 빠른 문의 폼
-        </h3>
-        <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
-          도서관·기업·서점·카페 등 공간 성격과 대상에 맞는 커리큘럼 및 견적 제안서를 빠르게 보내드립니다.
-        </p>
+      <div className="mb-6 flex items-start justify-between gap-4">
+        <div className="space-y-2">
+          <h3 className="font-serif-luxury text-2xl sm:text-3xl font-bold text-[var(--text-main)]">
+            {isModal ? "출강 · 공간 제휴 문의" : "출강 · 제휴 빠른 문의 폼"}
+          </h3>
+          <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+            도서관·기업·서점·카페 등 공간 성격과 대상에 맞는 커리큘럼 및 견적 제안서를 빠르게 보내드립니다.
+          </p>
+        </div>
+        {isModal && onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="닫기"
+            className="w-8 h-8 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--border-subtle)] flex items-center justify-center text-xs text-[var(--text-muted)] transition-colors cursor-pointer shrink-0"
+          >
+            ✕
+          </button>
+        )}
       </div>
 
       {isSubmitted ? (
