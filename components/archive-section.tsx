@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { ARCHIVE_ITEMS, ArchiveItem } from "@/data/archive";
 import { SITE_CONFIG } from "@/data/site-config";
 
@@ -136,88 +137,99 @@ export default function ArchiveSection() {
       </div>
 
       {/* YOUTUBE VIDEO POPUP MODAL */}
-      {selectedVideo && selectedVideo.youtubeId && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 backdrop-blur-md animate-fadeIn"
-          style={{ backgroundColor: "rgba(18, 28, 25, 0.75)" }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setSelectedVideo(null);
-          }}
-        >
-          <div className="w-full max-w-3xl rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-main)] shadow-2xl overflow-hidden animate-scaleUp">
-            {/* Modal Header */}
-            <div className="px-6 py-4 border-b border-[var(--border-subtle)] bg-white flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <span className="w-7 h-7 rounded-full bg-[#E11D48] text-white flex items-center justify-center text-xs font-bold">
-                  ▶
-                </span>
-                <h3 className="text-sm sm:text-base font-bold text-[var(--text-main)] font-serif-luxury truncate max-w-md sm:max-w-xl">
-                  {selectedVideo.title}
-                </h3>
-              </div>
-              <button
-                onClick={() => setSelectedVideo(null)}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-sm text-[var(--text-subtle)] hover:text-[var(--text-main)] hover:bg-stone-100 transition-colors cursor-pointer"
-                aria-label="닫기"
-              >
-                ✕
-              </button>
-            </div>
-
-            {/* Embedded YouTube Player */}
-            <div className="relative aspect-video w-full bg-black">
-              <iframe
-                src={`https://www.youtube-nocookie.com/embed/${selectedVideo.youtubeId}?autoplay=1&rel=0`}
-                title={selectedVideo.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className="w-full h-full border-0"
-              />
-            </div>
-
-            {/* Modal Footer */}
-            <div className="p-6 bg-white space-y-4">
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2 text-xs text-[var(--text-subtle)]">
-                  <span>{selectedVideo.date}</span>
-                  <span>•</span>
-                  <span>JI.Stage Archive</span>
+      {selectedVideo &&
+        selectedVideo.youtubeId &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            data-swipe-ignore="true"
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedVideo.title}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-fadeIn"
+            style={{ backgroundColor: "rgba(18, 28, 25, 0.78)" }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setSelectedVideo(null);
+            }}
+          >
+            <div className="w-full max-w-3xl my-auto rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-main)] shadow-2xl overflow-hidden">
+              {/* Modal Header */}
+              <div className="px-6 py-4 border-b border-[var(--border-subtle)] bg-white flex items-center justify-between">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-7 h-7 rounded-full bg-[#E11D48] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                    ▶
+                  </span>
+                  <h3 className="text-sm sm:text-base font-bold text-[var(--text-main)] font-serif-luxury truncate max-w-md sm:max-w-xl">
+                    {selectedVideo.title}
+                  </h3>
                 </div>
-                <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
-                  {selectedVideo.description}
-                </p>
+                <button
+                  type="button"
+                  onClick={() => setSelectedVideo(null)}
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-sm text-[var(--text-subtle)] hover:text-[var(--text-main)] hover:bg-stone-100 transition-colors cursor-pointer shrink-0"
+                  aria-label="닫기"
+                >
+                  ✕
+                </button>
               </div>
 
-              <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-3">
-                <span className="text-xs text-[var(--text-subtle)]">
-                  유튜브에서 전체 영상을 감상해 보세요
-                </span>
-                <div className="flex items-center gap-2 w-full sm:w-auto">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedVideo(null)}
-                    className="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-semibold border border-[var(--border-subtle)] text-[var(--text-muted)] hover:bg-[var(--bg-main)] cursor-pointer"
-                  >
-                    닫기
-                  </button>
-                  <a
-                    href={
-                      selectedVideo.youtubeUrl ||
-                      `https://www.youtube.com/watch?v=${selectedVideo.youtubeId}`
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold bg-[#E11D48] hover:bg-[#BE123C] text-white shadow-xs transition-all cursor-pointer"
-                  >
-                    <span>유튜브로 이동하여 보기</span>
-                    <span>↗</span>
-                  </a>
+              {/* Embedded YouTube Player */}
+              <div className="relative w-full pt-[56.25%] bg-black">
+                <iframe
+                  key={selectedVideo.youtubeId}
+                  src={`https://www.youtube.com/embed/${selectedVideo.youtubeId}?autoplay=1&playsinline=1&rel=0`}
+                  title={selectedVideo.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                  className="absolute inset-0 w-full h-full border-0 block"
+                />
+              </div>
+
+              {/* Modal Footer */}
+              <div className="p-6 bg-white space-y-4">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2 text-xs text-[var(--text-subtle)]">
+                    <span>{selectedVideo.date}</span>
+                    <span>•</span>
+                    <span>JI.Stage Archive</span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+                    {selectedVideo.description}
+                  </p>
+                </div>
+
+                <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-3">
+                  <span className="text-xs text-[var(--text-subtle)]">
+                    유튜브에서 전체 영상을 감상해 보세요
+                  </span>
+                  <div className="flex items-center gap-2 w-full sm:w-auto">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedVideo(null)}
+                      className="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-semibold border border-[var(--border-subtle)] text-[var(--text-muted)] hover:bg-[var(--bg-main)] cursor-pointer"
+                    >
+                      닫기
+                    </button>
+                    <a
+                      href={
+                        selectedVideo.youtubeUrl ||
+                        `https://www.youtube.com/watch?v=${selectedVideo.youtubeId}`
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold bg-[#E11D48] hover:bg-[#BE123C] text-white shadow-xs transition-all cursor-pointer"
+                    >
+                      <span>유튜브로 이동하여 보기</span>
+                      <span>↗</span>
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </section>
   );
 }
