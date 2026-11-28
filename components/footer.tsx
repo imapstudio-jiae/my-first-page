@@ -2,6 +2,7 @@
 
 import { SITE_CONFIG, type PageTab } from "@/data/site-config";
 import { openInquiryModal } from "./inquiry-modal";
+import VisitorCounter from "./visitor-counter";
 
 interface FooterProps {
   onSelectTab?: (tab: PageTab) => void;
@@ -120,7 +121,10 @@ export default function Footer({ onSelectTab }: FooterProps = {}) {
 
         {/* Bottom Copyright */}
         <div className="pt-7 flex flex-col sm:flex-row items-center justify-between text-xs text-[var(--text-subtle)] gap-3">
-          <p>© {new Date().getFullYear()} {SITE_CONFIG.name} | by IMAP Studio. All rights reserved.</p>
+          <div className="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-4">
+            <p>© {new Date().getFullYear()} {SITE_CONFIG.name} | by IMAP Studio. All rights reserved.</p>
+            <VisitorCounter />
+          </div>
           <a href="#" className="hover:underline text-[var(--primary)]">
             맨 위로 이동 ↑
           </a>
