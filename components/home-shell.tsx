@@ -229,7 +229,7 @@ export default function HomeShell() {
             {/* HERO SECTION */}
             <section className="pt-12 pb-16 sm:pt-16 sm:pb-20">
               <div className="max-w-5xl mx-auto px-5 sm:px-8 text-center space-y-6">
-                <h1 className="font-serif-luxury text-3xl sm:text-5xl lg:text-[52px] font-bold tracking-tight text-[var(--text-main)] leading-[1.25] max-w-3xl mx-auto">
+                <h1 className="font-serif-luxury text-3xl sm:text-5xl lg:text-[52px] font-bold tracking-tight text-[var(--text-main)] leading-[1.25] max-w-4xl mx-auto text-balance">
                   당신 안의 감각과 이야기가 깨어나는 곳
                 </h1>
 

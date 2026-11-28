@@ -1,5 +1,4 @@
-@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
-@import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap');
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 @import "tailwindcss";
 
 :root {
@@ -42,9 +41,29 @@
   --text-muted: #3A415C;          /* 본문 및 부연 설명 텍스트 */
   --text-subtle: #646C88;         /* 캡션, 날짜, 메타 정보 */
 
-  /* [6. 글꼴 (Font Family: Gowun Batang + Pretendard)] */
-  --font-serif: 'Gowun Batang', Georgia, serif;
+  /* [6. 글꼴 (Font Family: Pretendard 단일 서체)]
+     imap.jistage.kr · Music & Insight 와 같은 세련된 모던 고딕으로 통일했습니다.
+     제목(h1~h4, .font-serif-luxury)도 본문과 같은 Pretendard 를 씁니다. */
+  --font-serif: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
   --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+
+  /* [7. 글씨 크기 (노안 대응)] 작은 글씨를 한 단계씩 키웁니다. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.6;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.65;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.7;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.6;
+}
+
+/* 핸드폰 화면(639px 이하)에서는 캡션류를 한 단계 더 키웁니다. */
+@media (max-width: 639.98px) {
+  :root {
+    --text-xs: 0.9375rem;
+    --text-xs--line-height: 1.6;
+  }
 }
 
 @theme inline {
@@ -96,6 +115,23 @@ body {
 
 .font-sans-clean {
   font-family: var(--font-sans);
+}
+
+/* 픽셀로 직접 지정된 아주 작은 글씨(10~13px)도 같은 비율로 키웁니다. */
+.text-\[10px\] {
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.text-\[11px\] {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.text-\[12px\],
+.text-\[13px\] {
+  font-size: 14px;
+  line-height: 1.55;
 }
 
 /* Atmospheric Ambient Background */

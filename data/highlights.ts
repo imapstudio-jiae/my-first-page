@@ -24,7 +24,7 @@ export const HIGHLIGHT_SLIDES: HighlightSlide[] = [
     id: "highlight-1",
     label: "이달의 특별 무대",
     title: "이야기가 있는 연주",
-    subtitle: "2026. 11. 28 (토) 저녁 7시",
+    subtitle: "2026. 12. 20 (일) 저녁 7시",
     image: "/banner_studio.png",
   },
   {
