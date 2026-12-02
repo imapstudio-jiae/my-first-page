@@ -12,6 +12,12 @@
 
 export type NoticeBadgeTone = "indigo" | "violet" | "mint" | "sky";
 
+export interface NoticeImage {
+  src: string;              // 이미지 경로 (예: "/images/notice/파일명.jpg")
+  alt: string;              // 이미지 설명 (화면 낭독기·검색용)
+  caption?: string;         // 이미지 아래 작은 설명 (선택)
+}
+
 export interface NoticeItem {
   id: string;
   badge: string;            // 말머리 (예: 모집, 출강, 연계 소식, 예고)
@@ -20,11 +26,43 @@ export interface NoticeItem {
   date: string;             // 작성일 (예: 2026.11.14)
   summary: string;          // 목록 한 줄 요약
   content: string[];        // 펼쳐지는 상세 내용 (문단 배열)
-  ctaType?: "class" | "b2b"; // 하단 연결 문의 버튼 종류 (선택)
+  images?: NoticeImage[];   // 본문 아래에 붙는 이미지 (선택, PC 2열·모바일 1열)
+  ctaType?: "class" | "b2b" | "concert"; // 하단 연결 문의 버튼 종류 (선택)
+  ctaLabel?: string;        // 버튼 글자 (선택, 예: "하우스 콘서트 관람 신청 / 좌석 문의 →")
+  ctaSubject?: string;      // 문의 모달에 자동으로 담기는 문의 유형 (선택)
 }
 
 // 여기에서 공지사항과 소식을 쉽게 추가·수정하세요!
 export const NOTICE_ITEMS: NoticeItem[] = [
+  {
+    id: "notice-house-concert-2026",
+    badge: "기획 무대",
+    badgeTone: "violet",
+    title: "12월 하우스 콘서트에 초대합니다",
+    date: "2026.12.02",
+    summary:
+      "12월 12일(토) 오후 3시 30분, IMAP Studio에서 열리는 작은 하우스 콘서트입니다.",
+    content: [
+      "각자의 자리에서 꾸준히 연습해 온 연주와 노래를 함께 나누는 작은 하우스 콘서트를 엽니다.",
+      "일시: 2026년 12월 12일(토) 오후 3시 30분 / 장소: IMAP Studio (경기도 광명시 도덕로 56, 중앙하이츠상가동 3층 304호)",
+      "공간이 한정된 소규모 형태라, 오실 분은 아래 [관람 신청 / 좌석 문의]로 미리 알려 주시면 자리를 준비해 두겠습니다.",
+    ],
+    images: [
+      {
+        src: "/images/notice/2026-12-concert-invitation-web.jpg",
+        alt: "12월 하우스 콘서트 초대의 글 — 2026년 12월 12일(토) 오후 3시 30분, 따뜻한 겨울 함께 나누는 무대",
+        caption: "초대의 글 · 따뜻한 겨울, 함께 나누는 무대",
+      },
+      {
+        src: "/images/notice/2026-12-concert-program-web.jpg",
+        alt: "12월 하우스 콘서트 연주 순서지 팜플렛 — 솔로·듀오·앙상블·노래까지 이어지는 12곡의 무대",
+        caption: "연주 순서지 팜플렛 · 열두 곡의 무대",
+      },
+    ],
+    ctaType: "concert",
+    ctaLabel: "하우스 콘서트 관람 신청 / 좌석 문의 →",
+    ctaSubject: "12월 하우스 콘서트 관람 신청 / 문의",
+  },
   {
     id: "notice-1",
     badge: "모집",

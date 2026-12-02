@@ -644,15 +644,66 @@ export default function HomeShell() {
 
                         {/* 펼쳐지는 상세 본문 */}
                         {isOpen && (
-                          <div className="px-4 sm:px-8 py-6 bg-[var(--bg-main)]/50 border-t border-[var(--border-subtle)]/70 space-y-4 animate-fadeIn">
+                          <div className="px-4 sm:px-8 py-6 bg-[var(--bg-main)]/50 border-t border-[var(--border-subtle)]/70 space-y-5 animate-fadeIn">
                             <div className="space-y-3 text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed max-w-3xl">
-                              {notice.content.map((paragraph, pIdx) => (
-                                <p key={pIdx}>{paragraph}</p>
-                              ))}
+                              {notice.content.map((paragraph, pIdx) =>
+                                paragraph.startsWith("일시:") ? (
+                                  <div
+                                    key={pIdx}
+                                    className="rounded-xl border border-[var(--border-subtle)] bg-white px-4 py-3 space-y-1.5"
+                                  >
+                                    {paragraph.split(" / ").map((line) => {
+                                      const sep = line.indexOf(":");
+                                      const label =
+                                        sep > -1 ? line.slice(0, sep).trim() : "";
+                                      const value =
+                                        sep > -1 ? line.slice(sep + 1).trim() : line;
+                                      return (
+                                        <p
+                                          key={line}
+                                          className="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-3 text-xs sm:text-sm"
+                                        >
+                                          <span className="shrink-0 font-semibold text-[var(--accent-hover)] sm:w-10">
+                                            {label}
+                                          </span>
+                                          <span className="text-[var(--text-main)] font-medium leading-relaxed">
+                                            {value}
+                                          </span>
+                                        </p>
+                                      );
+                                    })}
+                                  </div>
+                                ) : (
+                                  <p key={pIdx}>{paragraph}</p>
+                                )
+                              )}
                             </div>
 
+                            {notice.images && notice.images.length > 0 && (
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 pt-1">
+                                {notice.images.map((image) => (
+                                  <figure
+                                    key={image.src}
+                                    className="space-y-2 min-w-0"
+                                  >
+                                    <img
+                                      src={image.src}
+                                      alt={image.alt}
+                                      loading="lazy"
+                                      className="block w-full h-auto rounded-xl border border-[var(--border-subtle)] bg-white shadow-2xs"
+                                    />
+                                    {image.caption && (
+                                      <figcaption className="text-xs font-medium text-[var(--text-muted)] text-center leading-snug">
+                                        {image.caption}
+                                      </figcaption>
+                                    )}
+                                  </figure>
+                                ))}
+                              </div>
+                            )}
+
                             {notice.ctaType && (
-                              <div className="pt-2 flex flex-wrap items-center gap-2.5">
+                              <div className="pt-1 flex flex-wrap items-center gap-2.5">
                                 {notice.ctaType === "b2b" ? (
                                   <button
                                     type="button"
@@ -660,6 +711,20 @@ export default function HomeShell() {
                                     className="px-4 py-2 rounded-full text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white transition-colors cursor-pointer shadow-2xs"
                                   >
                                     출강 · 공간 제휴 문의하기 →
+                                  </button>
+                                ) : notice.ctaType === "concert" ? (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      openInquiryModal(
+                                        notice.ctaSubject ??
+                                          "12월 하우스 콘서트 관람 신청 / 문의"
+                                      )
+                                    }
+                                    className="px-4 py-2 rounded-full text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white transition-colors cursor-pointer shadow-2xs"
+                                  >
+                                    {notice.ctaLabel ??
+                                      "하우스 콘서트 관람 신청 / 좌석 문의 →"}
                                   </button>
                                 ) : (
                                   <button

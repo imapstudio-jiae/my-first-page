@@ -10,6 +10,34 @@ export function openInquiryModal(category?: string) {
   }
 }
 
+const INQUIRY_CATEGORIES = [
+  {
+    val: "기타 레슨 / 스튜디오 문의",
+    icon: "🎸",
+    label: "기타 레슨·스튜디오",
+  },
+  {
+    val: "독서 앙상블 / 문화 프로그램 참여",
+    icon: "📖",
+    label: "이야기가 있는 연주·모임",
+  },
+  {
+    val: "프로젝트 협업 및 대관 문의",
+    icon: "🎪",
+    label: "공간 협업·대관",
+  },
+  {
+    val: "일반 문의 및 응원 메시지",
+    icon: "☕",
+    label: "일반 문의·응원",
+  },
+];
+
+// 공지에서 특정 유형으로 문의 모달을 열었을 때, 위 목록에 없는 유형도 선택된 칩으로 보여 줍니다.
+function isPresetCategory(category: string) {
+  return INQUIRY_CATEGORIES.some((cat) => cat.val === category);
+}
+
 export default function InquiryModal() {
   const [isOpen, setIsOpen] = useState(false);
   const [formData, setFormData] = useState({
@@ -194,29 +222,8 @@ export default function InquiryModal() {
                     <label className="block text-xs font-semibold text-[var(--text-muted)] mb-1.5">
                       상담 및 신청 유형 <span className="text-[var(--accent)]">*</span>
                     </label>
-                    <div className="grid grid-cols-2 gap-2">
-                      {[
-                        {
-                          val: "기타 레슨 / 스튜디오 문의",
-                          icon: "🎸",
-                          label: "기타 레슨·스튜디오",
-                        },
-                        {
-                          val: "독서 앙상블 / 문화 프로그램 참여",
-                          icon: "📖",
-                          label: "이야기가 있는 연주·모임",
-                        },
-                        {
-                          val: "프로젝트 협업 및 대관 문의",
-                          icon: "🎪",
-                          label: "공간 협업·대관",
-                        },
-                        {
-                          val: "일반 문의 및 응원 메시지",
-                          icon: "☕",
-                          label: "일반 문의·응원",
-                        },
-                      ].map((cat) => (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {INQUIRY_CATEGORIES.map((cat) => (
                         <button
                           key={cat.val}
                           type="button"
@@ -233,9 +240,16 @@ export default function InquiryModal() {
                           }`}
                         >
                           <span>{cat.icon}</span>
-                          <span className="truncate">{cat.label}</span>
+                          <span className="min-w-0">{cat.label}</span>
                         </button>
                       ))}
+                      {!isPresetCategory(formData.category) &&
+                        formData.category && (
+                          <div className="sm:col-span-2 p-2.5 rounded-xl border border-[var(--primary)] bg-[var(--primary-light)] text-xs font-semibold text-[var(--primary)] flex items-center gap-2 shadow-2xs">
+                            <span>🎼</span>
+                            <span className="min-w-0">{formData.category}</span>
+                          </div>
+                        )}
                     </div>
                   </div>
 
@@ -269,7 +283,7 @@ export default function InquiryModal() {
                       onChange={(e) =>
                         setFormData({ ...formData, contact: e.target.value })
                       }
-                      placeholder="예: 010-1234-5678 또는 name@example.com"
+                      placeholder="예: 010-1234-5678 또는 이메일"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-white text-xs text-[var(--text-main)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] placeholder:text-[var(--text-subtle)]"
                     />
                   </div>
