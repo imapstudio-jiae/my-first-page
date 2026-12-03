@@ -486,7 +486,7 @@ export default function HomeShell() {
         )}
 
         {/* ========================================================= */}
-        {/* VIEW 2: [클래스 안내] 페이지 (라인업 3종) */}
+        {/* VIEW 2: [클래스 안내] 페이지 (라인업 4종) */}
         {/* ========================================================= */}
         {activeTab === "classes" && (
           <>
@@ -501,7 +501,7 @@ export default function HomeShell() {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {CLASS_ITEMS.map((item) => (
                     <div
                       key={item.id}
