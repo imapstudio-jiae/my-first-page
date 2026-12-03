@@ -122,7 +122,10 @@ export default function Footer({ onSelectTab }: FooterProps = {}) {
         {/* Bottom Copyright */}
         <div className="pt-7 flex flex-col sm:flex-row items-center justify-between text-xs text-[var(--text-subtle)] gap-3">
           <div className="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-4">
-            <p>© {new Date().getFullYear()} {SITE_CONFIG.name} | by IMAP Studio. All rights reserved. · Managed by Jiae Kim</p>
+            <p>
+              © {new Date().getFullYear()} {SITE_CONFIG.name} | by IMAP Studio.{" "}
+              <span className="block sm:inline">All rights reserved. · Managed by Jiae Kim</span>
+            </p>
             <VisitorCounter />
           </div>
           <a href="#" className="hover:underline text-[var(--primary)]">
