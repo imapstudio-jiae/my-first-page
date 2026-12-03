@@ -72,6 +72,27 @@ function isInsideSwipeIgnoredElement(
   return false;
 }
 
+/**
+ * 공지 본문에 적힌 http(s) 주소를 누를 수 있는 링크로 보여 줍니다.
+ */
+function renderNoticeText(text: string) {
+  return text.split(/(https?:\/\/[^\s]+)/g).map((part, idx) =>
+    /^https?:\/\//.test(part) ? (
+      <a
+        key={idx}
+        href={part}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-semibold text-[var(--accent-hover)] underline underline-offset-2 break-all hover:text-[var(--accent)]"
+      >
+        {part}
+      </a>
+    ) : (
+      <span key={idx}>{part}</span>
+    )
+  );
+}
+
 const NOTICE_BADGE_STYLES: Record<NoticeBadgeTone, string> = {
   indigo: "bg-[var(--primary-light)] text-[var(--primary)] border-[var(--primary-border)]",
   violet: "bg-[var(--accent-light)] text-[var(--accent)] border-[var(--accent-border)]",
@@ -674,7 +695,7 @@ export default function HomeShell() {
                                     })}
                                   </div>
                                 ) : (
-                                  <p key={pIdx}>{paragraph}</p>
+                                  <p key={pIdx}>{renderNoticeText(paragraph)}</p>
                                 )
                               )}
                             </div>
