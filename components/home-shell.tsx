@@ -120,6 +120,39 @@ export default function HomeShell() {
     };
   }, []);
 
+  // 주소의 쿼리(?tab=notice)·해시(#notice)로 특정 탭을 바로 열 수 있게 한다.
+  // 서버 렌더 결과와 어긋나지 않도록 마운트 이후에만 window를 읽는다.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const TAB_ALIASES: Record<string, PageTab> = {
+      home: "home",
+      about: "about",
+      classes: "classes",
+      b2b: "b2b",
+      notice: "notices",
+      notices: "notices",
+      news: "notices",
+      archive: "archive",
+      faq: "faq",
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const requestedTab = params.get("tab");
+    const requestedNotice = params.get("notice");
+    const hash = window.location.hash.replace(/^#/, "");
+
+    const resolvedTab = TAB_ALIASES[(requestedTab ?? hash).toLowerCase()];
+    if (resolvedTab && resolvedTab !== "home") {
+      setSlideDirection("fade");
+      setActiveTab(resolvedTab);
+    }
+
+    if (requestedNotice && NOTICE_ITEMS.some((item) => item.id === requestedNotice)) {
+      setOpenNoticeId(requestedNotice);
+    }
+  }, []);
+
   const navigateToTab = useCallback(
     (tab: PageTab, direction?: SlideDirection, showSwipeFeedback = false) => {
       if (tab !== activeTab) {
