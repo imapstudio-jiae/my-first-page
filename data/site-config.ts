@@ -20,6 +20,8 @@ export interface NavItem {
 
 export const SITE_CONFIG = {
   name: "JI.Stage",
+  // 운영 주소 (검색 메타데이터·사이트맵의 기준 주소)
+  baseUrl: "https://www.jistage.kr",
   brandTitle: "JI.Stage",
   tagline: "음악과 움직임을 통해 일상에 새로운 감각을 더합니다",
   description:

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback, type TouchEvent } from "react";
+import Link from "next/link";
 import { SITE_CONFIG, type PageTab } from "@/data/site-config";
 import Navbar from "./navbar";
 import Footer from "./footer";
@@ -673,18 +674,21 @@ export default function HomeShell() {
                     const isOpen = openNoticeId === notice.id;
                     return (
                       <article key={notice.id} className="transition-colors">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setOpenNoticeId(isOpen ? null : notice.id)
-                          }
-                          aria-expanded={isOpen}
-                          className={`w-full px-3 sm:px-5 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                        <div
+                          className={`w-full px-3 sm:px-5 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
                             isOpen
                               ? "bg-[var(--bg-main)]/75"
                               : "hover:bg-[var(--bg-main)]/45"
                           }`}
                         >
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOpenNoticeId(isOpen ? null : notice.id)
+                            }
+                            aria-expanded={isOpen}
+                            className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3.5 text-left cursor-pointer"
+                          >
                           <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3.5 min-w-0">
                             <span
                               className={`self-start sm:self-auto shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
@@ -702,23 +706,37 @@ export default function HomeShell() {
                               </p>
                             </div>
                           </div>
+                          </button>
 
-                          <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                          <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 shrink-0">
                             <span className="text-xs text-[var(--text-subtle)] tabular-nums">
                               {notice.date}
                             </span>
-                            <span
-                              className={`w-6 h-6 rounded-full border flex items-center justify-center text-[11px] transition-transform duration-200 ${
+                            <Link
+                              href={`/notices/${notice.id}`}
+                              title="이 소식만 따로 보기"
+                              className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--primary)] hover:bg-[var(--primary-light)] hover:text-[var(--primary)] transition-colors whitespace-nowrap"
+                            >
+                              <span className="hidden sm:inline">소식 페이지</span>
+                              <span aria-hidden="true">↗</span>
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setOpenNoticeId(isOpen ? null : notice.id)
+                              }
+                              aria-expanded={isOpen}
+                              aria-label={isOpen ? "본문 접기" : "본문 펼치기"}
+                              className={`w-6 h-6 rounded-full border flex items-center justify-center text-[11px] transition-transform duration-200 cursor-pointer ${
                                 isOpen
                                   ? "bg-[var(--primary)] text-white border-[var(--primary)] rotate-180"
                                   : "bg-white text-[var(--text-muted)] border-[var(--border-subtle)]"
                               }`}
-                              aria-hidden="true"
                             >
                               ▾
-                            </span>
+                            </button>
                           </div>
-                        </button>
+                        </div>
 
                         {/* 펼쳐지는 상세 본문 */}
                         {isOpen && (

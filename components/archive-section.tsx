@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 import { ARCHIVE_ITEMS, ArchiveItem } from "@/data/archive";
 import { SITE_CONFIG } from "@/data/site-config";
 
@@ -102,109 +103,26 @@ export default function ArchiveSection() {
                 </div>
 
                 {/* Date & Action Link */}
-                <div className="pt-3.5 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
-                  <span className="text-[var(--text-subtle)]">{item.date}</span>
-                  <span className="font-semibold text-[var(--primary)] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                    {item.type === "youtube" ? "영상 재생 →" : "글 보기 ↗"}
-                  </span>
+                <div className="pt-3.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2 text-xs">
+                  <span className="text-[var(--text-subtle)] shrink-0">{item.date}</span>
+                  <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                    <span className="font-semibold text-[var(--primary)] flex items-center gap-1 whitespace-nowrap">
+                      {item.type === "youtube" ? "영상 재생 ▸" : "글 보기 ↗"}
+                    </span>
+                    <Link
+                      href={`/archive/${item.id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      title="이 기록만 따로 보기"
+                      className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-white px-2.5 py-1 font-semibold text-[var(--text-muted)] hover:border-[var(--primary)] hover:bg-[var(--primary-light)] hover:text-[var(--primary)] transition-colors whitespace-nowrap"
+                    >
+                      <span>{item.type === "youtube" ? "영상 페이지" : "글 페이지"}</span>
+                      <span aria-hidden="true">↗</span>
+                    </Link>
+                  </div>
                 </div>
               </article>
             );
           })}
-        </div>
-
-        {/* 지난 무대 기록: 2022 북 콘서트 */}
-        <div className="mt-14 sm:mt-16 pt-12 border-t border-[var(--border-subtle)]">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-9 items-center">
-            <figure className="md:col-span-4 mx-auto md:mx-0 w-full max-w-[320px] md:max-w-none">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/photos/book-concert-2022-poster.jpg"
-                alt="2022년 9월 21일 《영혼을 돌보는 독서와 예술》 북 콘서트 포스터"
-                loading="lazy"
-                className="block w-full h-auto rounded-2xl border border-[var(--border-subtle)] bg-white shadow-2xs"
-              />
-            </figure>
-
-            <div className="md:col-span-8 space-y-4">
-              <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[var(--mint-light)] text-[var(--secondary)] border border-[var(--mint-border)]">
-                지난 무대 기록 · 2022
-              </span>
-              <h2 className="font-serif-luxury text-xl sm:text-2xl font-bold text-[var(--text-main)] leading-snug">
-                《영혼을 돌보는 독서와 예술》 북 콘서트
-              </h2>
-              <p className="text-xs sm:text-sm text-[var(--text-subtle)]">
-                2022.09.21 · 광명시 평생학습원
-              </p>
-
-              <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-main)]/70 border border-[var(--border-subtle)] space-y-2">
-                <p className="text-xs sm:text-sm font-semibold text-[var(--text-main)] leading-relaxed">
-                  책과 예술사이 기획·참여 (광명시 마을교육공동체 지원사업)
-                </p>
-                <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
-                  임성미 선생님의 강연과 클래식 기타 연주가 함께한 북 콘서트입니다. IMAP Studio가 후원과 촬영으로 함께했습니다.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-6 sm:mt-7 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/photos/book-concert-2022-mic.jpg"
-              alt="북 콘서트에서 마이크를 잡고 인사하는 모습"
-              loading="lazy"
-              className="block w-full aspect-[4/3] object-cover rounded-xl border border-[var(--border-subtle)]"
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/photos/book-concert-2022-hall.jpg"
-              alt="강연과 연주가 이어진 강연장 풍경"
-              loading="lazy"
-              className="block w-full aspect-[4/3] object-cover rounded-xl border border-[var(--border-subtle)]"
-            />
-          </div>
-          <p className="mt-3 text-xs text-[var(--text-subtle)]">
-            2022년 9월 21일, 광명시 평생학습원에서 열린 북 콘서트 현장
-          </p>
-        </div>
-
-        {/* 무대 기록: 클래식 기타 솔로 · 듀오 */}
-        <div className="mt-14 sm:mt-16 pt-12 border-t border-[var(--border-subtle)] space-y-5 sm:space-y-6">
-          <div className="space-y-3 max-w-2xl">
-            <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[var(--primary-light)] text-[var(--primary)] border border-[var(--primary-border)]">
-              무대 기록 · Classical Guitar
-            </span>
-            <h2 className="font-serif-luxury text-xl sm:text-2xl font-bold text-[var(--text-main)] leading-snug">
-              클래식 기타 솔로 · 듀오 무대
-            </h2>
-            <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
-              솔로 연주와 듀오 연주로 함께한 무대 기록입니다. 혼자서 한 곡을 이끌어 가는 자리와, 다른 연주자와 호흡을 맞추는 자리를 나란히 담았습니다.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-            <figure className="space-y-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/photos/solo-stage.jpg"
-                alt="무대에서 클래식 기타 솔로 연주를 하는 김지애"
-                loading="lazy"
-                className="block w-full aspect-[3/2] object-cover rounded-2xl border border-[var(--border-subtle)]"
-              />
-              <figcaption className="text-xs text-[var(--text-subtle)]">솔로 무대</figcaption>
-            </figure>
-            <figure className="space-y-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/photos/duo-stage.jpg"
-                alt="무대에서 클래식 기타 이중주를 연주하는 두 연주자"
-                loading="lazy"
-                className="block w-full aspect-[3/2] object-cover rounded-2xl border border-[var(--border-subtle)]"
-              />
-              <figcaption className="text-xs text-[var(--text-subtle)]">듀오 무대</figcaption>
-            </figure>
-          </div>
         </div>
 
         {/* 하단 통합 채널 버튼: 유튜브 / 네이버 블로그 각 1개씩만 배치 */}
