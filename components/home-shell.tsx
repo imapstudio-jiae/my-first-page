@@ -501,6 +501,30 @@ export default function HomeShell() {
                   </p>
                 </div>
 
+                {/* 초대 무대 소개 밴드 */}
+                <div className="mb-10 sm:mb-12 grid grid-cols-1 lg:grid-cols-5 rounded-3xl overflow-hidden border border-[var(--border-subtle)] bg-white shadow-xs">
+                  <figure className="relative aspect-[3/2] sm:aspect-[16/10] lg:col-span-3 lg:aspect-auto lg:min-h-[320px]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/photos/salon-stage.jpg"
+                      alt="피아노 곁에서 클래식 기타로 듀엣 연주를 하는 김지애"
+                      loading="lazy"
+                      className="absolute inset-0 w-full h-full object-cover object-center"
+                    />
+                  </figure>
+                  <div className="lg:col-span-2 p-7 sm:p-9 flex flex-col justify-center gap-3.5 bg-[var(--primary-light)]/45">
+                    <span className="self-start inline-block px-3 py-1 rounded-full text-xs font-semibold bg-white text-[var(--primary)] border border-[var(--primary-border)]">
+                      초대 무대 · Collaboration Stage
+                    </span>
+                    <h2 className="font-serif-luxury text-xl sm:text-2xl font-bold text-[var(--text-main)] leading-snug">
+                      배운 것을 나누는 무대
+                    </h2>
+                    <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+                      피아노를 배우는 학생들의 연말 발표회에 초대받아, 피아노 선생님과 기타로 호흡을 맞춘 자리입니다. 각자의 악기로 배운 것을 나누는 무대를 이어갑니다.
+                    </p>
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {CLASS_ITEMS.map((item) => (
                     <div
@@ -864,6 +888,33 @@ export default function HomeShell() {
                     </h2>
                     <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
                       좋은 글과 음악이 만나 생각을 나누는 자리로 이어집니다. 아늑한 공간에서 둘, 셋이 시작해 도서관과 기업, 다양한 모임으로 확장합니다.
+                    </p>
+                  </div>
+                </div>
+
+                {/* 전시·문학과 함께하는 문화기획 밴드 */}
+                <div className="grid grid-cols-1 md:grid-cols-5 rounded-3xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--accent-light)]/80">
+                  <figure className="relative md:col-span-3 aspect-[4/3] sm:aspect-[3/2]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/photos/gallery-performance.jpg"
+                      alt="시와 그림이 걸린 전시 공간에서 기타를 연주하는 김지애"
+                      loading="lazy"
+                      className="absolute inset-0 w-full h-full object-cover object-center"
+                    />
+                  </figure>
+                  <div className="md:col-span-2 p-7 sm:p-9 flex flex-col justify-center gap-3.5">
+                    <span className="self-start inline-block px-3 py-1 rounded-full text-xs font-semibold bg-white text-[var(--accent)] border border-[var(--accent-border)]">
+                      문화기획 · Culture Program
+                    </span>
+                    <h2 className="font-serif-luxury text-xl sm:text-2xl font-bold text-[var(--text-main)] leading-snug">
+                      전시와 문학, 음악이 만나는 자리
+                    </h2>
+                    <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+                      시와 그림이 걸린 공간에서 기타 연주를 곁들입니다. 전시 관람과 시낭송, 북토크에 클래식 기타 연주를 더해 공간의 이야기를 음악으로 잇는 프로그램을 기획합니다.
+                    </p>
+                    <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+                      도서관과 문화공간, 기업의 행사까지 — 그 자리의 성격에 맞춰 연주와 이야기의 비중을 조율합니다.
                     </p>
                   </div>
                 </div>
