@@ -48,7 +48,7 @@ export const CLASS_ITEMS: ClassItem[] = [
       "한 주를 살며 나누고 싶은 이야기, 연습하며 든 생각들을 나누고 함께 연습하는 시간입니다.",
     highlights: [
       { label: "정원", text: "4~6인 소규모 진행" },
-      { label: "구성", text: "문장 낭독 · 깊은 대화 · 기타 연주" },
+      { label: "구성", text: "문장 낭독 · 대화 · 기타 연습" },
       { label: "포함", text: "웰컴 티 & 다과 제공" },
     ],
     schedule: "매주 목요일 오전 10시 30분",
